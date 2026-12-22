@@ -17,9 +17,9 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-  :root { --bg: #ffffff; --text: #1f1f1f; --muted: #666666; --accent: #5B2EE0; --on-accent: #ffffff; --card: #f1edfd; --line: #8a7cc0; --good: #1b7f3b; }
+  :root { --bg: #ffffff; --text: #1f1f1f; --muted: #666666; --accent: #5B2EE0; --on-accent: #ffffff; --card: #f1edfd; --line: #8a7cc0; --good: #1b7f3b; --bad: #c0352b; --land: #cfc6ec; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #141414; --text: #e8e8e8; --muted: #a8a8a8; --accent: #ac99ea; --on-accent: #1c1433; --card: #232028; --line: #7d70ad; --good: #6fd08c; }
+    :root { --bg: #141414; --text: #e8e8e8; --muted: #a8a8a8; --accent: #ac99ea; --on-accent: #1c1433; --card: #232028; --line: #7d70ad; --good: #6fd08c; --bad: #ff8a80; --land: #453e58; }
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -56,6 +56,25 @@
   #stats div { text-align: center; }
   #stats dt { font-size: 0.8rem; color: var(--muted); line-height: 1.25; }
   #stats dd { margin: 0; font-size: 1.4rem; font-weight: 700; }
+  #bonus { margin: 14px 0; padding: 14px; border: 2px solid var(--accent); border-radius: 16px; }
+  #bonus h3 { font-size: 1rem; margin: 0 0 2px; }
+  #bonusQuestion { font-size: 1.1rem; margin: 4px 0 10px; }
+  #options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #options button { background: var(--card); color: var(--text); border: 2px solid transparent; padding: 10px; overflow-wrap: anywhere; }
+  #options button:disabled { cursor: default; opacity: .6; }
+  #options button.yes { border-color: var(--good); opacity: 1; }
+  #options button.no { border-color: var(--bad); opacity: 1; }
+  #options.flags button { font-size: 2.6rem; line-height: 1.15; }
+  #stars { font-size: 1.5rem; margin: 4px 0; }
+  #map { display: block; width: 100%; border-radius: 16px; background: var(--card); margin: 12px 0 4px; }
+  #map .land { fill: var(--land); }
+  #map .tried { fill: var(--line); }
+  #map .found { fill: var(--good); }
+  #map line { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; opacity: .55; }
+  #map text { font-weight: 700; text-anchor: middle; dominant-baseline: central; fill: var(--bg); }
+  #map circle { fill: var(--text); }
+  #map circle.found { fill: var(--good); }
+  .second { background: transparent; color: var(--accent); border: 2px solid var(--accent); }
   .app { margin-top: 20px; padding: 16px; border-radius: 16px; background: var(--card); }
   .app h2 { font-size: 1.1rem; margin: 0 0 4px; }
 </style>
@@ -75,7 +94,17 @@
   <section id="end" hidden>
     <h2 id="result"></h2>
     <p id="fact"></p>
+    <p id="stars" role="img"></p>
+    <div id="bonus">
+      <h3 id="bonusTitle"></h3>
+      <p id="bonusQuestion"></p>
+      <div id="options"></div>
+      <button class="wide" id="bonusNext" type="button"></button>
+    </div>
     <button class="wide" id="share" type="button"></button>
+    <p id="copied" class="muted" role="status"></p>
+    <button class="wide second" id="more" type="button"></button>
+    <svg id="map" role="img"></svg>
     <p class="muted" id="next"></p>
     <dl id="stats"></dl>
   </section>
@@ -89,17 +118,22 @@
   <ol id="tries"></ol>
   <p class="muted" id="how"></p>
 
+  <button class="wide second" id="back" type="button"></button>
+
   <section class="app">
     <h2 id="appTitle"></h2>
     <p class="muted" id="appText"></p>
     <a class="button" id="store"></a>
   </section>
 </main>
-<script src="data.js"></script>
+<script src="data.js?v=2"></script>
 <script>
 const LANGS = ['el', 'en', 'es', 'pt'];
 const TEXT = {
   el: {
+    practice: '🎯 Προπόνηση · Ποια χώρα είναι αυτή; Έχεις 6 προσπάθειες.', more: 'Παίξε κι άλλη χώρα', back: 'Πίσω στη χώρα της ημέρας', bonus: (i, n) => `⭐ Μπόνους ${i} από ${n}`,
+    ask: { capital: 'Ποια είναι η πρωτεύουσα;', flag: 'Ποια είναι η σημαία της;', border: 'Με ποια από αυτές συνορεύει;', near: 'Ποια από αυτές είναι πιο κοντά;', people: 'Πόσους κατοίκους έχει, περίπου;' },
+    bonusNext: 'Επόμενη ερώτηση', bonusEnd: 'Δες τα αστέρια σου', stars: (a, n) => `${a} από ${n} αστέρια`, map: 'Ο χάρτης με τις προσπάθειές σου',
     title: 'Μυστική Χώρα', intro: n => `Νο ${n} · Ποια χώρα είναι αυτή; Έχεις 6 προσπάθειες.`, shape: 'Το σχήμα της μυστικής χώρας',
     placeholder: 'Γράψε μια χώρα…', go: 'Πάμε', unknown: 'Διάλεξε μια χώρα από τη λίστα.', again: 'Την έχεις ήδη δοκιμάσει.',
     how: 'Μετά από κάθε λάθος βλέπεις πόσο μακριά είναι η σωστή χώρα (από κέντρο σε κέντρο) και προς ποια κατεύθυνση.',
@@ -110,6 +144,9 @@ const TEXT = {
     appTitle: 'Σου άρεσε; Έχουμε κι άλλα!', appText: 'Στην εφαρμογή Quizanta: πάνω από 40.000 ερωτήσεις, χάρτες, σημαίες, γρίφοι και παιχνίδια με φίλους. Δωρεάν για Android.', store: 'Κατέβασέ το από το Google Play'
   },
   en: {
+    practice: '🎯 Practice · Which country is this? You have 6 tries.', more: 'Play another country', back: 'Back to today’s country', bonus: (i, n) => `⭐ Bonus ${i} of ${n}`,
+    ask: { capital: 'What is its capital?', flag: 'Which is its flag?', border: 'Which of these does it border?', near: 'Which of these is closest to it?', people: 'About how many people live there?' },
+    bonusNext: 'Next question', bonusEnd: 'See your stars', stars: (a, n) => `${a} of ${n} stars`, map: 'The map of your guesses',
     title: 'Mystery Country', intro: n => `No. ${n} · Which country is this? You have 6 tries.`, shape: 'The outline of the mystery country',
     placeholder: 'Type a country…', go: 'Go', unknown: 'Pick a country from the list.', again: 'You already tried that one.',
     how: 'After every wrong guess you see how far away the right country is (center to center) and in which direction.',
@@ -120,6 +157,9 @@ const TEXT = {
     appTitle: 'Enjoyed it? There’s more!', appText: 'In the Quizanta app: over 36,000 questions, maps, flags, riddles and games with friends. Free for Android.', store: 'Get it on Google Play'
   },
   es: {
+    practice: '🎯 Práctica · ¿Qué país es este? Tienes 6 intentos.', more: 'Jugar otro país', back: 'Volver al país del día', bonus: (i, n) => `⭐ Extra ${i} de ${n}`,
+    ask: { capital: '¿Cuál es su capital?', flag: '¿Cuál es su bandera?', border: '¿Con cuál de estos limita?', near: '¿Cuál de estos está más cerca?', people: '¿Cuántos habitantes tiene, aproximadamente?' },
+    bonusNext: 'Siguiente pregunta', bonusEnd: 'Ver tus estrellas', stars: (a, n) => `${a} de ${n} estrellas`, map: 'El mapa de tus intentos',
     title: 'País Misterioso', intro: n => `N.º ${n} · ¿Qué país es este? Tienes 6 intentos.`, shape: 'La silueta del país misterioso',
     placeholder: 'Escribe un país…', go: 'Probar', unknown: 'Elige un país de la lista.', again: 'Ese ya lo has probado.',
     how: 'Tras cada fallo ves a qué distancia está el país correcto (de centro a centro) y en qué dirección.',
@@ -130,6 +170,9 @@ const TEXT = {
     appTitle: '¿Te ha gustado? ¡Hay más!', appText: 'En la app Quizanta: más de 35.000 preguntas, mapas, banderas, acertijos y partidas con amigos. Gratis para Android.', store: 'Descárgala en Google Play'
   },
   pt: {
+    practice: '🎯 Treino · Que país é este? Você tem 6 tentativas.', more: 'Jogar outro país', back: 'Voltar ao país do dia', bonus: (i, n) => `⭐ Bônus ${i} de ${n}`,
+    ask: { capital: 'Qual é a capital?', flag: 'Qual é a bandeira?', border: 'Com qual destes faz fronteira?', near: 'Qual destes fica mais perto?', people: 'Quantos habitantes tem, aproximadamente?' },
+    bonusNext: 'Próxima pergunta', bonusEnd: 'Ver suas estrelas', stars: (a, n) => `${a} de ${n} estrelas`, map: 'O mapa das suas tentativas',
     title: 'País Misterioso', intro: n => `Nº ${n} · Que país é este? Você tem 6 tentativas.`, shape: 'O contorno do país misterioso',
     placeholder: 'Digite um país…', go: 'Tentar', unknown: 'Escolha um país da lista.', again: 'Você já tentou esse.',
     how: 'Depois de cada erro, você vê a que distância está o país certo (de centro a centro) e em que direção.',
@@ -154,24 +197,39 @@ const store = {
 // Game No. 1 is on this day; the day changes at the player's own midnight.
 const dayNumber = date => Math.round((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(2026, 11, 22)) / 864e5) + 1;
 const day = Math.max(1, dayNumber(new Date()));
-const target = ORDER[(day - 1) % ORDER.length];
+const todays = ORDER[(day - 1) % ORDER.length];
+let target = todays;
+// Playing extra countries: nothing is saved or counted.
+let practice = false;
 
 const wanted = new URLSearchParams(location.search).get('lang') || store.get('lang') || (navigator.language || '').slice(0, 2).toLowerCase();
 let lang = LANGS.includes(wanted) ? wanted : 'en';
 let t = TEXT[lang];
 const nameOf = id => COUNTRIES[id].n[LANGS.indexOf(lang)];
 
-const saved = store.get('today', null);
-let guesses = saved && saved.day === day ? saved.guesses.filter(id => COUNTRIES[id]) : [];
+let guesses = [], bonus = [];
+// The daily game as it was left; bonus = 1 or 0 for each bonus question answered.
+function loadToday() {
+  const saved = store.get('today', null), mine = saved && saved.day === day;
+  target = todays; practice = false;
+  guesses = mine ? saved.guesses.filter(id => COUNTRIES[id]) : [];
+  bonus = mine ? saved.bonus ?? [] : [];
+}
+const save = () => { if (!practice) store.set('today', { day, guesses, bonus }); };
+loadToday();
 const won = () => guesses.includes(target);
 const over = () => won() || guesses.length >= TRIES;
 
 // --- Distance and direction, between the centers of the two countries.
 const rad = d => d * Math.PI / 180;
-function distance(a, b) {
+function exact(a, b) {
   const [la1, lo1] = COUNTRIES[a].at.map(rad), [la2, lo2] = COUNTRIES[b].at.map(rad);
   const h = Math.sin((la2 - la1) / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin((lo2 - lo1) / 2) ** 2;
-  const km = 12742 * Math.asin(Math.sqrt(h));
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+// Rounded, for showing.
+function distance(a, b) {
+  const km = exact(a, b);
   return km < 1000 ? Math.max(10, Math.round(km / 10) * 10) : Math.round(km / 50) * 50;
 }
 function direction(a, b) {
@@ -182,9 +240,10 @@ function direction(a, b) {
 const ARROWS = ['⬆️', '↗️', '➡️', '↘️', '⬇️', '↙️', '⬅️', '↖️'];
 
 // --- The outline, in the same projection as the app's maps (Mercator).
+const mercator = lat => -Math.log(Math.tan(Math.PI / 4 + rad(Math.max(-85, Math.min(85, lat))) / 2)) * 180 / Math.PI;
 function drawShape() {
   const c = COUNTRIES[target];
-  const y = lat => -Math.log(Math.tan(Math.PI / 4 + rad(Math.max(-85, Math.min(85, lat))) / 2)) * 180 / Math.PI;
+  const y = mercator;
   const [west, south, east, north] = c.v;
   const scale = 1000 / Math.max(east - west, y(south) - y(north));
   let d = '';
@@ -252,12 +311,164 @@ $('form').onsubmit = e => {
   if (!id) { $('message').textContent = t.unknown; return; }
   if (guesses.includes(id)) { $('message').textContent = t.again; return; }
   guesses.push(id);
-  store.set('today', { day, guesses });
+  save();
   $('guess').value = '';
-  if (over()) addToStats();
+  if (over() && !practice) addToStats();
   render();
-  if (over()) { $('guess').blur(); $('end').scrollIntoView({ block: 'nearest' }); }
+  if (over()) { $('guess').blur(); $('title').scrollIntoView(); }
 };
+
+// --- Bonus questions about the country, once it's found (or shown). Worked out from the country alone, so everybody
+// gets the same ones. Three as a rule; fewer where the app has no undisputed answer.
+function randomFrom(text) {
+  let seed = 7;
+  for (const c of text) seed = Math.imul(seed ^ c.charCodeAt(0), 16777619);
+  return () => { seed = (seed + 0x6D2B79F5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+}
+function shuffle(list, random) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+const hasCapital = id => /^Capital: /.test(COUNTRIES[id].f[1]);
+const capital = id => COUNTRIES[id].f[LANGS.indexOf(lang)].replace(/^[^:]+: /, '').replace(/ \(.*|\.$/g, '');
+const flag = id => String.fromCodePoint(...[...id].map(c => 0x1F1A5 + c.charCodeAt(0)));
+// Windows has no flag emoji (it shows two letters), so there the question is about the population.
+const showsFlags = (() => {
+  try {
+    const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    c.font = '32px sans-serif'; c.textBaseline = 'top'; c.fillStyle = '#000'; c.fillText(flag('GR'), 0, 4);
+    const px = c.getImageData(0, 0, 48, 48).data;
+    for (let i = 0; i < px.length; i += 4) if (px[i + 3] > 100 && Math.abs(px[i] - px[i + 2]) > 60) return true;
+  } catch { }
+  return false;
+})();
+// Flags that can't be told apart, and borders to leave out of the questions: through a far-away territory, a bridge or
+// a few meters of river, or disputed.
+const TWINS = [['RO', 'TD'], ['ID', 'MC'], ['NL', 'LU'], ['AU', 'NZ'], ['IE', 'CI'], ['SN', 'ML']];
+const FAR_BORDERS = { FR: ['BR', 'SR', 'NL'], BR: ['FR'], SR: ['FR'], NL: ['FR'], DK: ['CA'], CA: ['DK'], ES: ['GB', 'MA'], CY: ['GB'], ZM: ['BW', 'NA'], BW: ['ZM'], NA: ['ZW'], ZW: ['NA'], MY: ['SG'], SA: ['BH'], SY: ['IL'] };
+
+function bonusQuestions(id) {
+  const random = randomFrom(id), c = COUNTRIES[id];
+  const near = Object.keys(COUNTRIES).filter(o => o !== id).sort((a, b) => exact(id, a) - exact(id, b));
+  const pick = (list, n) => shuffle(list, random).slice(0, n);
+  const ask = (kind, right, wrong) => ({ kind, right, options: shuffle([right, ...wrong], random) });
+  const list = [];
+
+  if (hasCapital(id))
+    list.push(ask('capital', id, pick(near.filter(hasCapital).slice(0, 12), 3)));
+
+  // Each choice is three times the one before it, up to about as many as the largest country has.
+  const peoples = () => { let below = Math.floor(random() * 4); while (below < 3 && c.pop * 3 ** (3 - below) > 1.5e9) below++; return { kind: 'people', right: 1, options: [0, 1, 2, 3].map(i => 3 ** (i - below)) }; };
+  const twins = TWINS.filter(p => p.includes(id)).flat();
+  const flags = ask('flag', id, pick(near.filter(o => !twins.includes(o) && o !== 'GL' && o !== 'HK').slice(0, 14), 3));
+  const people = peoples();
+  list.push(showsFlags ? flags : people);
+
+  const far = FAR_BORDERS[id] ?? [];
+  const neighbours = (c.b ?? []).filter(o => !far.includes(o));
+  if (neighbours.length) {
+    const others = near.filter(o => COUNTRIES[o].b && !c.b.includes(o) && !COUNTRIES[o].b.includes(id) && !far.includes(o));
+    list.push(ask('border', pick(neighbours, 1)[0], pick(others.slice(0, 8), 3)));
+  } else {
+    // Clearly farther than the closest one, and none that touches the country, so there is nothing to argue about.
+    const others = near.filter(o => COUNTRIES[o].b && !COUNTRIES[o].b.includes(id) && exact(id, o) > exact(id, near[0]) * 1.6 + 300);
+    list.push(ask('near', near[0], pick(others.slice(0, 10), 3)));
+  }
+  return list;
+}
+function peopleText(times) {
+  const n = COUNTRIES[target].pop * times;
+  return new Intl.NumberFormat(lang === 'pt' ? 'pt-BR' : lang, n < 1e6 ? { maximumSignificantDigits: 2, useGrouping: 'always' } : { notation: 'compact', compactDisplay: 'long', maximumSignificantDigits: 2 }).format(n);
+}
+const optionText = (kind, o) => kind === 'capital' ? capital(o) : kind === 'flag' ? flag(o) : kind === 'people' ? peopleText(o) : nameOf(o);
+
+let questions = [], questionsOf = '';
+// The choice just made, until "next" is pressed.
+let chosen = null;
+const starsText = () => '⭐'.repeat(bonus.filter(Boolean).length) + '☆'.repeat(questions.length - bonus.filter(Boolean).length);
+
+function renderBonus() {
+  if (questionsOf !== target) { questions = bonusQuestions(target); questionsOf = target; }
+  const index = chosen === null ? bonus.length : bonus.length - 1, done = index >= questions.length;
+  $('bonus').hidden = done;
+  $('stars').hidden = $('fact').hidden = !done;
+  if (done) {
+    $('stars').textContent = starsText();
+    $('stars').setAttribute('aria-label', t.stars(bonus.filter(Boolean).length, questions.length));
+    $('fact').textContent = (showsFlags ? flag(target) + ' ' : '') + COUNTRIES[target].f[LANGS.indexOf(lang)];
+    return;
+  }
+  const q = questions[index];
+  $('bonusTitle').textContent = t.bonus(index + 1, questions.length);
+  $('bonusQuestion').textContent = t.ask[q.kind];
+  $('options').className = q.kind === 'flag' ? 'flags' : '';
+  $('options').replaceChildren(...q.options.map(o => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = optionText(q.kind, o);
+    b.disabled = chosen !== null;
+    if (chosen !== null && o === q.right) { b.className = 'yes'; if (q.kind !== 'flag') b.textContent += ' ✓'; }
+    else if (chosen === o) { b.className = 'no'; if (q.kind !== 'flag') b.textContent += ' ✗'; }
+    b.onclick = () => { chosen = o; bonus.push(o === q.right ? 1 : 0); save(); renderBonus(); $('bonusNext').focus({ preventScroll: true }); };
+    return b;
+  }));
+  $('bonusNext').hidden = chosen === null;
+  $('bonusNext').textContent = index + 1 < questions.length ? t.bonusNext : t.bonusEnd;
+}
+$('bonusNext').onclick = () => { chosen = null; renderBonus(); };
+
+// --- The map at the end: where the player looked, in order, and where the country was.
+const SVG = 'http://www.w3.org/2000/svg';
+// The map runs from 169° west eastwards, so that no country is cut in two.
+const mapX = lon => ((lon + 169) % 360 + 360) % 360 - 169;
+function ringPath(ring) {
+  let lon = 0, lat = 0, west = Infinity, east = -Infinity;
+  const points = [];
+  for (let i = 0; i < ring.length; i += 2) {
+    lon += ring[i] / 100; lat += ring[i + 1] / 100;
+    west = Math.min(west, lon); east = Math.max(east, lon);
+    points.push([lon, lat]);
+  }
+  const middle = (west + east) / 2, shift = mapX(middle) - middle;
+  return points.map(([x, y], i) => (i ? 'L' : 'M') + (x + shift).toFixed(2) + ' ' + mercator(y).toFixed(2)).join('') + 'Z';
+}
+let landPath = '';
+function drawMap() {
+  landPath ||= LAND.map(ringPath).join('') + ORDER.flatMap(id => COUNTRIES[id].p.map(ringPath)).join('');
+  const tried = guesses.filter(id => id !== target);
+  const place = id => [mapX(COUNTRIES[id].at[1]), mercator(COUNTRIES[id].at[0])];
+  const all = [...tried, target].map(place);
+  const xs = all.map(p => p[0]), ys = all.map(p => p[1]);
+  // Around all the places, never closer than a continent, 16:10.
+  let w = Math.max(70, Math.max(...xs) - Math.min(...xs) + 40), h = Math.max(...ys) - Math.min(...ys) + 40;
+  if (h > w / 1.6) w = h * 1.6;
+  w = Math.min(w, 360); h = w / 1.6;
+  const x = (Math.min(...xs) + Math.max(...xs)) / 2 - w / 2, y = (Math.min(...ys) + Math.max(...ys)) / 2 - h / 2;
+  const add = (name, attributes, text) => { const e = document.createElementNS(SVG, name); for (const k in attributes) e.setAttribute(k, attributes[k]); if (text) e.textContent = text; return e; };
+  const shape = (id, cls) => COUNTRIES[id].p ? [add('path', { class: cls, d: COUNTRIES[id].p.map(ringPath).join('') })] : [];
+  const end = place(target), r = w / 45;
+  $('map').setAttribute('viewBox', [x, y, w, h].map(n => n.toFixed(2)).join(' '));
+  $('map').setAttribute('aria-label', t.map);
+  $('map').replaceChildren(add('path', { class: 'land', d: landPath }), ...tried.flatMap(id => shape(id, 'tried')), ...shape(target, 'found'),
+    ...tried.map(id => { const p = place(id); return add('line', { x1: p[0], y1: p[1], x2: end[0], y2: end[1] }); }),
+    ...tried.flatMap((id, i) => { const p = place(id); return [add('circle', { cx: p[0], cy: p[1], r }), add('text', { x: p[0], y: p[1], 'font-size': r * 1.4 }, i + 1)]; }),
+    add('circle', { class: 'found', cx: end[0], cy: end[1], r: r * 1.15 }), add('text', { x: end[0], y: end[1], 'font-size': r * 1.5 }, won() ? '✓' : '!'));
+}
+
+// --- More countries, for practice: any but those of the coming days, none twice until all have been played.
+let practised = [];
+$('more').onclick = () => {
+  const soon = new Set([...Array(14).keys()].map(i => ORDER[(day - 1 + i) % ORDER.length]));
+  let pool = ORDER.filter(id => !soon.has(id) && !practised.includes(id));
+  if (!pool.length) { practised = []; pool = ORDER.filter(id => !soon.has(id)); }
+  target = pool[Math.floor(Math.random() * pool.length)];
+  practised.push(target);
+  practice = true; guesses = []; bonus = [];
+  restart();
+};
+$('back').onclick = () => { loadToday(); restart(); };
+function restart() { chosen = null; $('guess').value = ''; closeList(); drawShape(); render(); scrollTo(0, 0); }
 
 // --- Statistics. The streak counts days won in a row.
 function addToStats() {
@@ -276,8 +487,9 @@ function hint() {
 }
 
 function shareText() {
+  const stars = bonus.length ? starsText() : '';
   const squares = id => { const km = distance(id, target), n = id === target ? 5 : km < 1000 ? 4 : km < 2500 ? 3 : km < 5000 ? 2 : km < 10000 ? 1 : 0; return '🟪'.repeat(n) + '⬜'.repeat(5 - n) + (id === target ? '🎉' : ARROWS[direction(id, target)]); };
-  return `🌍 ${t.title} ${t.intro(day).split(' · ')[0]} · ${won() ? guesses.length : 'X'}/${TRIES}\n${guesses.map(squares).join('\n')}\n${t.shareEnd}\n${PAGE}?lang=${lang}`;
+  return `🌍 ${t.title} ${t.intro(day).split(' · ')[0]} · ${won() ? guesses.length : 'X'}/${TRIES}${stars ? ' ' + stars : ''}\n${guesses.map(squares).join('\n')}\n${t.shareEnd}\n${PAGE}?lang=${lang}`;
 }
 $('share').onclick = async () => {
   const text = shareText();
@@ -285,7 +497,7 @@ $('share').onclick = async () => {
   if (navigator.share && matchMedia('(pointer: coarse)').matches) {
     try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; }
   }
-  try { await navigator.clipboard.writeText(text); $('message').textContent = t.copied; } catch { prompt('', text); }
+  try { await navigator.clipboard.writeText(text); $('copied').textContent = t.copied; } catch { prompt('', text); }
 };
 
 function tick() {
@@ -300,7 +512,7 @@ function render() {
   document.title = `${t.title} – Quizanta`;
   $('lang').value = lang;
   $('title').textContent = t.title;
-  $('intro').textContent = t.intro(day);
+  $('intro').textContent = practice ? t.practice : t.intro(day);
   $('shape').setAttribute('aria-label', t.shape);
   $('guess').placeholder = t.placeholder;
   $('guess').setAttribute('aria-label', t.placeholder);
@@ -336,11 +548,17 @@ function render() {
 
   $('form').hidden = $('how').hidden = over();
   $('end').hidden = !over();
+  $('back').hidden = !practice;
+  $('back').textContent = t.back;
   $('message').textContent = hint();
   if (over()) {
     $('result').textContent = won() ? t.won(nameOf(target)) : t.lost(nameOf(target));
-    $('fact').textContent = COUNTRIES[target].f[LANGS.indexOf(lang)];
     $('share').textContent = t.share;
+    $('more').textContent = t.more;
+    $('share').hidden = $('next').hidden = $('stats').hidden = practice;
+    $('copied').textContent = '';
+    renderBonus();
+    drawMap();
     const s = store.get('stats', { played: 0, won: 0, streak: 0, best: 0 });
     $('stats').replaceChildren(...[s.played, s.won, s.streak, s.best].map((value, i) => {
       const box = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
