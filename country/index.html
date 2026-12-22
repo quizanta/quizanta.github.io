@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<!-- "Mystery Country": one country a day, the same for everybody, guessed from its outline in 6 tries.
+     Worked out from the date alone: no server, no database. Progress stays in the browser (localStorage).
+     data.js is made by scripts/make-country.js. ?lang=el|en|es|pt picks the language. -->
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Μυστική Χώρα – Quizanta</title>
+<meta name="description" content="Κάθε μέρα μία νέα χώρα. Βρες την από το σχήμα της σε 6 προσπάθειες!">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quizanta">
+<meta property="og:title" content="🌍 Μυστική Χώρα · Mystery Country · País Misterioso">
+<meta property="og:description" content="Ποια χώρα είναι αυτή; Which country is it? ¿Qué país es? Que país é este?">
+<meta property="og:image" content="https://karagiannakisnikos.github.io/quizanta/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --bg: #ffffff; --text: #1f1f1f; --muted: #666666; --accent: #5B2EE0; --on-accent: #ffffff; --card: #f1edfd; --line: #8a7cc0; --good: #1b7f3b; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #141414; --text: #e8e8e8; --muted: #a8a8a8; --accent: #ac99ea; --on-accent: #1c1433; --card: #232028; --line: #7d70ad; --good: #6fd08c; }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 480px; margin: 0 auto; padding: 12px 16px 40px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  header a { color: var(--accent); font-weight: 700; text-decoration: none; padding: 10px 0; }
+  select { font: inherit; font-size: 16px; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px; min-height: 44px; }
+  h1 { font-size: 1.6rem; line-height: 1.2; margin: 8px 0 2px; }
+  p { margin: 6px 0; }
+  .muted { color: var(--muted); font-size: 0.95rem; }
+  #shape { display: block; width: 100%; height: min(34vh, 270px); margin: 12px 0; padding: 14px; background: var(--card); border-radius: 16px; }
+  #shape path { fill: var(--accent); stroke: var(--accent); stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  form { position: relative; display: flex; gap: 8px; margin: 12px 0 4px; }
+  input { flex: 1; min-width: 0; font: inherit; color: var(--text); background: var(--bg); border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; min-height: 48px; }
+  button, .button { font: inherit; font-weight: 700; color: var(--on-accent); background: var(--accent); border: 0; border-radius: 12px; padding: 12px 18px; min-height: 48px; cursor: pointer; text-decoration: none; text-align: center; }
+  .button { display: block; }
+  .wide { width: 100%; margin: 8px 0; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  #list { position: absolute; z-index: 2; top: 100%; left: 0; right: 0; margin: 4px 0 0; padding: 4px; list-style: none; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px #0004; }
+  #list li { padding: 10px 12px; border-radius: 8px; cursor: pointer; }
+  #list li[aria-selected=true], #list li:hover { background: var(--card); }
+  #message { min-height: 1.5em; margin: 4px 0; }
+  ol#tries { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
+  #tries li { display: grid; grid-template-columns: 1fr auto 28px; gap: 10px; align-items: center; min-height: 44px; padding: 6px 12px; border-radius: 12px; background: var(--card); }
+  #tries li.empty { background: transparent; border: 1px dashed var(--line); }
+  #tries li.right { outline: 2px solid var(--good); }
+  #tries .km { font-variant-numeric: tabular-nums; }
+  #tries svg { width: 26px; height: 26px; fill: var(--accent); }
+  #tries .ok { color: var(--good); font-weight: 700; text-align: center; font-size: 1.3rem; }
+  #end { margin: 16px 0; }
+  #end h2 { font-size: 1.35rem; margin: 0 0 2px; }
+  #stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0; padding: 0; }
+  #stats div { text-align: center; }
+  #stats dt { font-size: 0.8rem; color: var(--muted); line-height: 1.25; }
+  #stats dd { margin: 0; font-size: 1.4rem; font-weight: 700; }
+  .app { margin-top: 20px; padding: 16px; border-radius: 16px; background: var(--card); }
+  .app h2 { font-size: 1.1rem; margin: 0 0 4px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a href="https://karagiannakisnikos.github.io/quizanta/">Quizanta</a>
+    <select id="lang" aria-label="Language">
+      <option value="el">Ελληνικά</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option>
+    </select>
+  </header>
+  <h1 id="title"></h1>
+  <p class="muted" id="intro"></p>
+  <svg id="shape" role="img" preserveAspectRatio="xMidYMid meet"><path fill-rule="evenodd"></path></svg>
+
+  <section id="end" hidden>
+    <h2 id="result"></h2>
+    <p id="fact"></p>
+    <button class="wide" id="share" type="button"></button>
+    <p class="muted" id="next"></p>
+    <dl id="stats"></dl>
+  </section>
+
+  <form id="form" autocomplete="off">
+    <input id="guess" type="text" role="combobox" aria-expanded="false" aria-controls="list" aria-autocomplete="list" autocapitalize="words" spellcheck="false" enterkeyhint="go">
+    <button id="go"></button>
+    <ul id="list" role="listbox" hidden></ul>
+  </form>
+  <p id="message" role="status"></p>
+  <ol id="tries"></ol>
+  <p class="muted" id="how"></p>
+
+  <section class="app">
+    <h2 id="appTitle"></h2>
+    <p class="muted" id="appText"></p>
+    <a class="button" id="store"></a>
+  </section>
+</main>
+<script src="data.js"></script>
+<script>
+const LANGS = ['el', 'en', 'es', 'pt'];
+const TEXT = {
+  el: {
+    title: 'Μυστική Χώρα', intro: n => `Νο ${n} · Ποια χώρα είναι αυτή; Έχεις 6 προσπάθειες.`, shape: 'Το σχήμα της μυστικής χώρας',
+    placeholder: 'Γράψε μια χώρα…', go: 'Πάμε', unknown: 'Διάλεξε μια χώρα από τη λίστα.', again: 'Την έχεις ήδη δοκιμάσει.',
+    how: 'Μετά από κάθε λάθος βλέπεις πόσο μακριά είναι η σωστή χώρα (από κέντρο σε κέντρο) και προς ποια κατεύθυνση.',
+    km: 'χλμ.', hintContinent: c => `💡 Βοήθεια: βρίσκεται στην ήπειρο ${c}.`, hintLetter: l => `💡 Τελευταία προσπάθεια! Αρχίζει από «${l}».`,
+    continents: { AF: 'Αφρική', AS: 'Ασία', EU: 'Ευρώπη', OC: 'Ωκεανία', NA: 'Βόρεια Αμερική', SA: 'Νότια Αμερική' },
+    won: n => `🎉 Το βρήκες: ${n}!`, lost: n => `Ήταν: ${n}`, share: 'Στείλ’ το σε έναν φίλο', copied: '✅ Αντιγράφηκε. Κάνε επικόλληση όπου θέλεις.',
+    next: t => `Νέα χώρα σε ${t}`, isNew: 'Η νέα χώρα είναι έτοιμη! Φόρτωσε ξανά τη σελίδα.', stats: ['Παιχνίδια', 'Νίκες', 'Σερί', 'Καλύτερο σερί'], shareEnd: 'Εσύ θα τη βρεις;',
+    appTitle: 'Σου άρεσε; Έχουμε κι άλλα!', appText: 'Στην εφαρμογή Quizanta: πάνω από 40.000 ερωτήσεις, χάρτες, σημαίες, γρίφοι και παιχνίδια με φίλους. Δωρεάν για Android.', store: 'Κατέβασέ το από το Google Play'
+  },
+  en: {
+    title: 'Mystery Country', intro: n => `No. ${n} · Which country is this? You have 6 tries.`, shape: 'The outline of the mystery country',
+    placeholder: 'Type a country…', go: 'Go', unknown: 'Pick a country from the list.', again: 'You already tried that one.',
+    how: 'After every wrong guess you see how far away the right country is (center to center) and in which direction.',
+    km: 'km', hintContinent: c => `💡 Hint: its continent is ${c}.`, hintLetter: l => `💡 Last try! It starts with “${l}”.`,
+    continents: { AF: 'Africa', AS: 'Asia', EU: 'Europe', OC: 'Oceania', NA: 'North America', SA: 'South America' },
+    won: n => `🎉 You got it: ${n}!`, lost: n => `It was: ${n}`, share: 'Send it to a friend', copied: '✅ Copied. Paste it anywhere.',
+    next: t => `New country in ${t}`, isNew: 'The new country is ready! Reload the page.', stats: ['Played', 'Won', 'Streak', 'Best streak'], shareEnd: 'Can you find it?',
+    appTitle: 'Enjoyed it? There’s more!', appText: 'In the Quizanta app: over 36,000 questions, maps, flags, riddles and games with friends. Free for Android.', store: 'Get it on Google Play'
+  },
+  es: {
+    title: 'País Misterioso', intro: n => `N.º ${n} · ¿Qué país es este? Tienes 6 intentos.`, shape: 'La silueta del país misterioso',
+    placeholder: 'Escribe un país…', go: 'Probar', unknown: 'Elige un país de la lista.', again: 'Ese ya lo has probado.',
+    how: 'Tras cada fallo ves a qué distancia está el país correcto (de centro a centro) y en qué dirección.',
+    km: 'km', hintContinent: c => `💡 Pista: su continente es ${c}.`, hintLetter: l => `💡 ¡Último intento! Empieza por «${l}».`,
+    continents: { AF: 'África', AS: 'Asia', EU: 'Europa', OC: 'Oceanía', NA: 'América del Norte', SA: 'América del Sur' },
+    won: n => `🎉 ¡Lo encontraste: ${n}!`, lost: n => `Era: ${n}`, share: 'Envíaselo a un amigo', copied: '✅ Copiado. Pégalo donde quieras.',
+    next: t => `Nuevo país en ${t}`, isNew: '¡El nuevo país está listo! Recarga la página.', stats: ['Partidas', 'Victorias', 'Racha', 'Mejor racha'], shareEnd: '¿Y tú, lo encuentras?',
+    appTitle: '¿Te ha gustado? ¡Hay más!', appText: 'En la app Quizanta: más de 35.000 preguntas, mapas, banderas, acertijos y partidas con amigos. Gratis para Android.', store: 'Descárgala en Google Play'
+  },
+  pt: {
+    title: 'País Misterioso', intro: n => `Nº ${n} · Que país é este? Você tem 6 tentativas.`, shape: 'O contorno do país misterioso',
+    placeholder: 'Digite um país…', go: 'Tentar', unknown: 'Escolha um país da lista.', again: 'Você já tentou esse.',
+    how: 'Depois de cada erro, você vê a que distância está o país certo (de centro a centro) e em que direção.',
+    km: 'km', hintContinent: c => `💡 Dica: o continente é ${c}.`, hintLetter: l => `💡 Última tentativa! Começa com “${l}”.`,
+    continents: { AF: 'África', AS: 'Ásia', EU: 'Europa', OC: 'Oceania', NA: 'América do Norte', SA: 'América do Sul' },
+    won: n => `🎉 Você acertou: ${n}!`, lost: n => `Era: ${n}`, share: 'Envie para um amigo', copied: '✅ Copiado. Cole onde quiser.',
+    next: t => `Novo país em ${t}`, isNew: 'O novo país está pronto! Recarregue a página.', stats: ['Jogos', 'Vitórias', 'Sequência', 'Melhor sequência'], shareEnd: 'E você, consegue descobrir?',
+    appTitle: 'Gostou? Tem mais!', appText: 'No app Quizanta: mais de 32.000 perguntas, mapas, bandeiras, charadas e jogos com amigos. Grátis para Android.', store: 'Baixe no Google Play'
+  }
+};
+const TRIES = 6;
+// Wherever the page is published.
+const PAGE = location.origin + location.pathname.replace(/index\.html$/, '');
+const $ = id => document.getElementById(id);
+
+// Storage can be blocked (private browsing); the game still works, without memory.
+const store = {
+  get(key, fallback) { try { return JSON.parse(localStorage.getItem('country.' + key)) ?? fallback; } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem('country.' + key, JSON.stringify(value)); } catch { } }
+};
+
+// Game No. 1 is on this day; the day changes at the player's own midnight.
+const dayNumber = date => Math.round((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(2026, 11, 22)) / 864e5) + 1;
+const day = Math.max(1, dayNumber(new Date()));
+const target = ORDER[(day - 1) % ORDER.length];
+
+const wanted = new URLSearchParams(location.search).get('lang') || store.get('lang') || (navigator.language || '').slice(0, 2).toLowerCase();
+let lang = LANGS.includes(wanted) ? wanted : 'en';
+let t = TEXT[lang];
+const nameOf = id => COUNTRIES[id].n[LANGS.indexOf(lang)];
+
+const saved = store.get('today', null);
+let guesses = saved && saved.day === day ? saved.guesses.filter(id => COUNTRIES[id]) : [];
+const won = () => guesses.includes(target);
+const over = () => won() || guesses.length >= TRIES;
+
+// --- Distance and direction, between the centers of the two countries.
+const rad = d => d * Math.PI / 180;
+function distance(a, b) {
+  const [la1, lo1] = COUNTRIES[a].at.map(rad), [la2, lo2] = COUNTRIES[b].at.map(rad);
+  const h = Math.sin((la2 - la1) / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin((lo2 - lo1) / 2) ** 2;
+  const km = 12742 * Math.asin(Math.sqrt(h));
+  return km < 1000 ? Math.max(10, Math.round(km / 10) * 10) : Math.round(km / 50) * 50;
+}
+function direction(a, b) {
+  const [la1, lo1] = COUNTRIES[a].at.map(rad), [la2, lo2] = COUNTRIES[b].at.map(rad);
+  const angle = Math.atan2(Math.sin(lo2 - lo1) * Math.cos(la2), Math.cos(la1) * Math.sin(la2) - Math.sin(la1) * Math.cos(la2) * Math.cos(lo2 - lo1));
+  return Math.round(angle * 180 / Math.PI / 45 + 8) % 8;
+}
+const ARROWS = ['⬆️', '↗️', '➡️', '↘️', '⬇️', '↙️', '⬅️', '↖️'];
+
+// --- The outline, in the same projection as the app's maps (Mercator).
+function drawShape() {
+  const c = COUNTRIES[target];
+  const y = lat => -Math.log(Math.tan(Math.PI / 4 + rad(Math.max(-85, Math.min(85, lat))) / 2)) * 180 / Math.PI;
+  const [west, south, east, north] = c.v;
+  const scale = 1000 / Math.max(east - west, y(south) - y(north));
+  let d = '';
+  for (const ring of c.p) {
+    let lon = 0, lat = 0;
+    for (let i = 0; i < ring.length; i += 2) {
+      lon += ring[i] / 100; lat += ring[i + 1] / 100;
+      d += (i ? 'L' : 'M') + ((lon - west) * scale).toFixed(1) + ' ' + ((y(lat) - y(north)) * scale).toFixed(1);
+    }
+    d += 'Z';
+  }
+  $('shape').setAttribute('viewBox', `0 0 ${((east - west) * scale).toFixed(1)} ${((y(south) - y(north)) * scale).toFixed(1)}`);
+  $('shape').firstElementChild.setAttribute('d', d);
+}
+
+// --- The list of names under the text box. Accents and capitals don't matter; any language's name is understood.
+const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ς/g, 'σ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+let options = [], selected = -1;
+function search(text) {
+  const q = plain(text);
+  if (!q) return [];
+  const found = [];
+  for (const id in COUNTRIES) {
+    const own = plain(nameOf(id));
+    const rank = own.startsWith(q) ? 0 : own.includes(' ' + q) ? 1 : COUNTRIES[id].n.some(n => plain(n).startsWith(q)) ? 2 : own.includes(q) ? 3 : -1;
+    if (rank >= 0) found.push([rank, nameOf(id), id]);
+  }
+  return found.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1], lang)).slice(0, 6).map(f => f[2]);
+}
+function showList() {
+  $('list').replaceChildren(...options.map((id, i) => {
+    const li = document.createElement('li');
+    li.id = 'o' + i; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', i === selected);
+    li.textContent = nameOf(id);
+    // pointerdown would close the list before the click if the text box lost the focus.
+    li.onpointerdown = e => e.preventDefault();
+    li.onclick = () => choose(id);
+    return li;
+  }));
+  $('list').hidden = !options.length;
+  $('guess').setAttribute('aria-expanded', !!options.length);
+  if (selected >= 0) $('guess').setAttribute('aria-activedescendant', 'o' + selected); else $('guess').removeAttribute('aria-activedescendant');
+}
+function closeList() { options = []; selected = -1; showList(); }
+function choose(id) { $('guess').value = nameOf(id); closeList(); $('guess').focus(); }
+
+$('guess').oninput = () => { options = search($('guess').value); selected = -1; $('message').textContent = hint(); showList(); };
+$('guess').onblur = closeList;
+$('guess').onkeydown = e => {
+  if (e.key === 'Escape') closeList();
+  if (!options.length || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+  e.preventDefault();
+  selected = (selected + (e.key === 'ArrowDown' ? 1 : selected < 0 ? 0 : -1) + options.length) % options.length;
+  showList();
+};
+
+$('form').onsubmit = e => {
+  e.preventDefault();
+  if (over()) return;
+  const text = plain($('guess').value);
+  const matches = search($('guess').value);
+  // The marked line, the exact name, or the only match.
+  const id = selected >= 0 ? options[selected] : matches.find(m => COUNTRIES[m].n.some(n => plain(n) === text)) ?? (matches.length === 1 ? matches[0] : null);
+  closeList();
+  if (!id) { $('message').textContent = t.unknown; return; }
+  if (guesses.includes(id)) { $('message').textContent = t.again; return; }
+  guesses.push(id);
+  store.set('today', { day, guesses });
+  $('guess').value = '';
+  if (over()) addToStats();
+  render();
+  if (over()) { $('guess').blur(); $('end').scrollIntoView({ block: 'nearest' }); }
+};
+
+// --- Statistics. The streak counts days won in a row.
+function addToStats() {
+  const s = store.get('stats', { played: 0, won: 0, streak: 0, best: 0, last: 0, lastWon: 0 });
+  if (s.last === day) return;
+  s.played++; s.last = day;
+  if (won()) { s.won++; s.streak = s.lastWon === day - 1 ? s.streak + 1 : 1; s.lastWon = day; s.best = Math.max(s.best, s.streak); }
+  else s.streak = 0;
+  store.set('stats', s);
+}
+
+function hint() {
+  if (over()) return '';
+  if (guesses.length === TRIES - 1) return t.hintLetter(nameOf(target)[0]);
+  return guesses.length >= 3 ? t.hintContinent(t.continents[COUNTRIES[target].c]) : '';
+}
+
+function shareText() {
+  const squares = id => { const km = distance(id, target), n = id === target ? 5 : km < 1000 ? 4 : km < 2500 ? 3 : km < 5000 ? 2 : km < 10000 ? 1 : 0; return '🟪'.repeat(n) + '⬜'.repeat(5 - n) + (id === target ? '🎉' : ARROWS[direction(id, target)]); };
+  return `🌍 ${t.title} ${t.intro(day).split(' · ')[0]} · ${won() ? guesses.length : 'X'}/${TRIES}\n${guesses.map(squares).join('\n')}\n${t.shareEnd}\n${PAGE}?lang=${lang}`;
+}
+$('share').onclick = async () => {
+  const text = shareText();
+  // The share sheet on phones; elsewhere, or if it fails, the clipboard.
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(text); $('message').textContent = t.copied; } catch { prompt('', text); }
+};
+
+function tick() {
+  if (dayNumber(new Date()) > day) { $('next').textContent = t.isNew; return; }
+  const now = new Date(), left = Math.max(0, Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now) / 1000));
+  $('next').textContent = t.next([left / 3600, left / 60 % 60, left % 60].map(n => String(Math.floor(n)).padStart(2, '0')).join(':'));
+}
+
+function render() {
+  t = TEXT[lang];
+  document.documentElement.lang = lang;
+  document.title = `${t.title} – Quizanta`;
+  $('lang').value = lang;
+  $('title').textContent = t.title;
+  $('intro').textContent = t.intro(day);
+  $('shape').setAttribute('aria-label', t.shape);
+  $('guess').placeholder = t.placeholder;
+  $('guess').setAttribute('aria-label', t.placeholder);
+  $('go').textContent = t.go;
+  $('how').textContent = t.how;
+  $('appTitle').textContent = t.appTitle;
+  $('appText').textContent = t.appText;
+  $('store').textContent = t.store;
+  // The referrer shows in the Play Console which installs came from here.
+  $('store').href = `https://play.google.com/store/apps/details?id=com.quizanta.app&hl=${lang}&referrer=` + encodeURIComponent(`utm_source=mystery_country&utm_medium=web&utm_campaign=${lang}`);
+
+  const rows = guesses.map(id => {
+    const li = document.createElement('li'), name = document.createElement('span'), km = document.createElement('span');
+    name.textContent = nameOf(id);
+    km.className = 'km';
+    li.append(name, km);
+    if (id === target) {
+      li.className = 'right';
+      li.insertAdjacentHTML('beforeend', '<span class="ok">✓</span>');
+    } else {
+      const to = direction(id, target);
+      km.textContent = `${distance(id, target).toLocaleString(lang, { useGrouping: 'always' })} ${t.km}`;
+      li.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 24 24" role="img" aria-label="${ARROWS[to]}" style="transform:rotate(${to * 45}deg)"><path d="M12 2 4 11h5v11h6V11h5z"/></svg>`);
+    }
+    return li;
+  });
+  for (let i = rows.length; i < TRIES && !over(); i++) {
+    const li = document.createElement('li');
+    li.className = 'empty'; li.setAttribute('aria-hidden', 'true');
+    rows.push(li);
+  }
+  $('tries').replaceChildren(...rows);
+
+  $('form').hidden = $('how').hidden = over();
+  $('end').hidden = !over();
+  $('message').textContent = hint();
+  if (over()) {
+    $('result').textContent = won() ? t.won(nameOf(target)) : t.lost(nameOf(target));
+    $('fact').textContent = COUNTRIES[target].f[LANGS.indexOf(lang)];
+    $('share').textContent = t.share;
+    const s = store.get('stats', { played: 0, won: 0, streak: 0, best: 0 });
+    $('stats').replaceChildren(...[s.played, s.won, s.streak, s.best].map((value, i) => {
+      const box = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
+      dd.textContent = value; dt.textContent = t.stats[i];
+      box.append(dt, dd);
+      return box;
+    }));
+    tick();
+  }
+}
+
+$('lang').onchange = () => { lang = $('lang').value; store.set('lang', lang); $('guess').value = ''; closeList(); render(); };
+setInterval(() => { if (over()) tick(); }, 1000);
+drawShape();
+render();
+</script>
+</body>
+</html>
