@@ -1,11 +1,330 @@
-<!DOCTYPE html>
-<!-- The only thing here for now is the Mystery Country game. -->
+<!doctype html>
 <html lang="el">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quizanta</title>
-<meta http-equiv="refresh" content="0; url=country/">
+<title>Quizanta – Κουίζ Γνώσεων</title>
+<meta name="description" content="Quizanta: κουίζ γνώσεων για Android με πάνω από 40.000 ερωτήσεις, Επιβίωση, Θεματικές εβδομάδες και Οπτικούς γρίφους. Trivia quiz for Android with 36,000+ questions and Visual Puzzles. Juego de preguntas con más de 35.000 preguntas.">
+<!-- Link preview in chat apps and social media (Open Graph). Crawlers don't run the script, so it's in all three languages. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quizanta">
+<meta property="og:url" content="https://quizanta.github.io/">
+<meta property="og:title" content="Quizanta – Κουίζ Γνώσεων · Trivia Quiz · Trivia y Preguntas">
+<meta property="og:description" content="40.000+ ερωτήσεις, γρίφοι και παιχνίδι με φίλους. 36,000+ questions, puzzles and live games with friends. Gratis en Google Play.">
+<meta property="og:image" content="https://quizanta.github.io/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Quizanta">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --bg: #ffffff; --text: #1f1f1f; --muted: #6e6e6e; --accent: #5B2EE0; --card: #f1edfd; --new: #FFC93C; --new-text: #3A1C99; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #141414; --text: #e8e8e8; --muted: #a0a0a0; --accent: #ac99ea; --card: #232028; }
+  }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { position: relative; background: linear-gradient(135deg, #7B4DFF, #4A1FC2); color: #fff; text-align: center; padding: 56px 16px 40px; }
+  header img { width: 112px; height: 112px; border-radius: 24px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+  header h1 { margin: 16px 0 4px; font-size: 2.4rem; }
+  header p { margin: 0; opacity: .9; }
+  .langs { position: absolute; top: 12px; right: 12px; display: flex; gap: 4px; }
+  .langs button { background: rgba(255,255,255,.14); color: #fff; border: 0; border-radius: 999px; padding: 4px 10px; font: 600 .85rem system-ui, sans-serif; cursor: pointer; }
+  .langs button[aria-pressed="true"] { background: #fff; color: #4A1FC2; }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
+  .chips span { background: rgba(255,255,255,.16); border-radius: 999px; padding: 4px 14px; font-weight: 600; font-size: .95rem; }
+  .chips span.gold { background: var(--new); color: var(--new-text); }
+  .store { display: inline-block; margin-top: 24px; background: #fff; color: #4A1FC2; font-weight: 700; text-decoration: none; padding: 12px 24px; border-radius: 999px; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 48px; }
+  .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .mode { background: var(--card); border-radius: 16px; padding: 20px; }
+  .mode h2 { margin: 0 0 6px; font-size: 1.15rem; }
+  .mode p { margin: 0; color: var(--muted); }
+  .badge { display: inline-block; background: var(--new); color: var(--new-text); font-size: .75rem; font-weight: 700; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: middle; }
+  .video { position: relative; aspect-ratio: 16 / 9; margin-bottom: 32px; border-radius: 16px; overflow: hidden; background: #000; box-shadow: 0 4px 16px rgba(0,0,0,.15); }
+  .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .screens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 32px; }
+  .screens img { width: 100%; height: auto; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,.15); }
+  section { margin-top: 32px; }
+  footer { border-top: 1px solid rgba(127,127,127,.25); text-align: center; color: var(--muted); padding: 24px 16px; font-size: .9rem; }
+  a { color: var(--accent); }
+</style>
 </head>
-<body><p><a href="country/">Quizanta</a></p></body>
+<body>
+<header>
+  <!-- Language: from ?lang=, the last choice, or the browser (Greek, Spanish, else English), like the app. -->
+  <div class="langs">
+    <button type="button" data-lang="el">ΕΛ</button>
+    <button type="button" data-lang="en">EN</button>
+    <button type="button" data-lang="es">ES</button>
+    <button type="button" data-lang="pt" hidden>PT</button>
+  </div>
+  <!-- The app icon (store\icon-512.png). -->
+  <img src="icon-512.png" width="112" height="112" alt="Quizanta">
+  <h1>Quizanta</h1>
+  <p data-t="tagline">Κουίζ γνώσεων κόντρα στον χρόνο</p>
+  <div class="chips">
+    <span class="gold" data-t="count">40.000+ ερωτήσεις</span>
+    <span data-t="chipPhotos">🖼️ Εικόνες</span>
+    <span data-t="chipRandom">🎲 Τυχαίος αντίπαλος</span>
+    <span data-t="chipJourney">🧭 Το Ταξίδι</span>
+    <span data-t="chipSurvival">⚡ Επιβίωση</span>
+    <span data-t="chipPuzzles">🧩 Οπτικοί γρίφοι</span>
+    <span data-t="chipNumber">🎯 Μάντεψε το νούμερο</span>
+    <span data-t="chipFriends">🌐 Με φίλους</span>
+  </div>
+  <a class="store" href="https://play.google.com/store/apps/details?id=com.quizanta.app">▶ Google Play</a>
+</header>
+
+<main>
+  <!-- The promo video on YouTube, in the page's language (store\video\youtube.md). -->
+  <div class="video">
+    <iframe id="video" src="https://www.youtube-nocookie.com/embed/gQF-1DfjGx8?rel=0" title="Quizanta"
+      allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>
+  </div>
+
+  <div class="modes">
+    <div class="mode">
+      <h2><span data-t="photosTitle">🖼️ Εικόνες</span> <span class="badge" data-t="new">ΝΕΟ</span></h2>
+      <p data-t="photosText">Πάνω από 500 ερωτήσεις με αληθινές φωτογραφίες: μνημεία, ζώα, έργα τέχνης, φαγητά.</p>
+    </div>
+    <div class="mode">
+      <h2><span data-t="randomTitle">🎲 Τυχαίος αντίπαλος</span> <span class="badge" data-t="new">ΝΕΟ</span></h2>
+      <p data-t="randomText">Ζωντανά με όποιον ψάχνει παιχνίδι την ίδια στιγμή. Αν δεν βρεθεί κανείς, παίζεις με το ρομπότ.</p>
+    </div>
+    <div class="mode">
+      <h2 data-t="trueFalseTitle">⏱️ Σωστό ή Λάθος</h2>
+      <p data-t="trueFalseText">60 δευτερόλεπτα, όσες πιο πολλές μπορείς. Κάθε λάθος κοστίζει 3 δευτερόλεπτα.</p>
+    </div>
+    <div class="mode">
+      <h2><span data-t="journeyTitle">🧭 Το Ταξίδι</span></h2>
+      <p data-t="journeyText">100 στάσεις σε 5 κόσμους, με 3 ζωές σε κάθε στάση. Κέρδισε αστέρια και άνοιξε την επόμενη.</p>
+    </div>
+    <div class="mode">
+      <h2><span data-t="survivalTitle">⚡ Επιβίωση</span></h2>
+      <p data-t="survivalText">Ερωτήσεις μέχρι το πρώτο λάθος, όλο και πιο δύσκολες. Πόσες στη σειρά; Με δική της κατάταξη.</p>
+    </div>
+    <div class="mode">
+      <h2><span data-t="weeklyTitle">🏅 Θεματικές εβδομάδες</span></h2>
+      <p data-t="weeklyText">Νέο θέμα κάθε Δευτέρα. Πέτυχε 7 στις 10 και κέρδισε το σήμα της εβδομάδας.</p>
+    </div>
+    <div class="mode">
+      <h2 data-t="puzzlesTitle">🧩 Οπτικοί γρίφοι</h2>
+      <p data-t="puzzlesText">Σειρές σχημάτων, τρίγωνα για μέτρημα, καθρέφτες και μνήμη. Γρίφοι που δεν τελειώνουν ποτέ.</p>
+    </div>
+    <div class="mode">
+      <h2 data-t="numberTitle">🎯 Μάντεψε το νούμερο</h2>
+      <p data-t="numberText">Σύρε τον δείκτη στη γραμμή: όσο πιο κοντά πέσεις, τόσο περισσότεροι πόντοι.</p>
+    </div>
+    <div class="mode">
+      <h2 data-t="soloTitle">👤 Μόνος</h2>
+      <p data-t="soloText">10 ερωτήσεις κόντρα στον χρόνο και παγκόσμια κατάταξη.</p>
+    </div>
+    <div class="mode">
+      <h2 data-t="friendsTitle">🌐 Με φίλους</h2>
+      <p data-t="friendsText">Ζωντανά, ο καθένας στο κινητό του, ή με τη σειρά στο ίδιο κινητό.</p>
+    </div>
+    <div class="mode">
+      <h2 data-t="dailyTitle">📅 Ημερήσιο κουίζ</h2>
+      <p data-t="dailyText">Κάθε μέρα 10 ερωτήσεις, ίδιες για όλους. Κράτα το σερί σου 🔥</p>
+    </div>
+    <div class="mode">
+      <h2 data-t="challengeTitle">🏆 Πρόκληση</h2>
+      <p data-t="challengeText">Στείλε τον σύνδεσμο σε φίλο: παίζει τις ίδιες ερωτήσεις και βλέπει ποιος κέρδισε.</p>
+    </div>
+  </div>
+
+  <!-- Screenshots from the app, in the page's language (store\screenshots). -->
+  <div class="screens">
+    <img data-shot="home" src="screens/el/home.png" width="1080" height="2160" alt="" loading="lazy">
+    <img data-shot="puzzle" src="screens/el/puzzle.png" width="1080" height="2160" alt="" loading="lazy">
+    <img data-shot="puzzle-answer" src="screens/el/puzzle-answer.png" width="1080" height="2160" alt="" loading="lazy">
+  </div>
+
+  <section>
+    <p data-t="about">Πάνω από <strong>40.000 ερωτήσεις</strong> σε 17 κατηγορίες: Ιστορία, Γεωγραφία, Μυθολογία, Επιστήμη, Αθλητισμός, Τέχνες, Ζώα, Γαστρονομία, Γλώσσα, Τεχνολογία, Μουσική, Σινεμά, Γρίφοι, και ερωτήσεις με εικόνα: 🖼️ Φωτογραφίες, 🗺️ Χάρτες, 🚩 Σημαίες και 🤔 emoji. Μαζί με το 🧭 Ταξίδι, την ⚡ Επιβίωση, τις 🏅 Θεματικές εβδομάδες, τους 🧩 Οπτικούς γρίφους και το 🎯 Μάντεψε το νούμερο. Στα ελληνικά, στα αγγλικά, στα ισπανικά και στα πορτογαλικά, με διαφορετικές ερωτήσεις σε κάθε γλώσσα.</p>
+  </section>
+</main>
+
+<footer>
+  <a href="privacy/" data-t="privacy">Πολιτική απορρήτου</a> ·
+  <a href="mailto:karagiannakis.nikos@gmail.com">karagiannakis.nikos@gmail.com</a>
+</footer>
+
+<script>
+  // The Greek texts are in the page itself; these replace them for English and Spanish.
+  var texts = {
+    el: {
+      title: 'Quizanta – Κουίζ Γνώσεων',
+      video: 'gQF-1DfjGx8',
+      shots: ['Η αρχική οθόνη του Quizanta', 'Οπτικός γρίφος: τι ακολουθεί;', 'Πόσα τρίγωνα βλέπεις; Σωστή απάντηση']
+    },
+    en: {
+      title: 'Quizanta – Trivia Quiz',
+      video: 'l9Zzkd-lbSc',
+      tagline: 'Trivia quiz against the clock',
+      count: '36,000+ questions',
+      chipPhotos: '🖼️ Pictures',
+      chipRandom: '🎲 Random opponent',
+      photosTitle: '🖼️ Pictures',
+      photosText: 'Over 500 questions with real photos: landmarks, animals, works of art, food.',
+      randomTitle: '🎲 Random opponent',
+      randomText: 'Live against whoever is looking for a game right now. If nobody turns up, you play the robot.',
+      trueFalseTitle: '⏱️ True or False',
+      trueFalseText: '60 seconds, as many as you can. Every wrong answer costs 3 seconds.',
+      chipJourney: '🧭 The Journey',
+      chipSurvival: '⚡ Survival',
+      chipPuzzles: '🧩 Visual Puzzles',
+      chipNumber: '🎯 Guess the Number',
+      chipFriends: '🌐 With friends',
+      journeyTitle: '🧭 The Journey',
+      journeyText: '100 stops in 5 worlds, with 3 lives at every stop. Earn stars and open the next one.',
+      survivalTitle: '⚡ Survival',
+      survivalText: 'Questions until your first mistake, harder and harder. How many in a row? With its own leaderboard.',
+      weeklyTitle: '🏅 Theme weeks',
+      weeklyText: 'A new theme every Monday. Get 7 out of 10 to earn the week’s badge.',
+      puzzlesTitle: '🧩 Visual Puzzles',
+      new: 'NEW',
+      puzzlesText: 'Shape sequences, triangles to count, mirror images and memory. Puzzles that never run out.',
+      numberTitle: '🎯 Guess the Number',
+      numberText: 'Drag the marker along the line: the closer you get, the more points you score.',
+      soloTitle: '👤 Solo',
+      soloText: '10 questions against the clock and a worldwide leaderboard.',
+      friendsTitle: '🌐 With friends',
+      friendsText: 'Live, each on their own phone, or taking turns on one phone.',
+      dailyTitle: '📅 Daily quiz',
+      dailyText: 'Every day 10 questions, the same for everyone. Keep your streak going 🔥',
+      challengeTitle: '🏆 Challenge',
+      challengeText: 'Send the link to a friend: they play the same questions and see who won.',
+      about: 'Over <strong>36,000 questions</strong> in 17 categories: History, Geography, Mythology, Science, Sports, Arts, Animals, Food, Words, Technology, Music, Film, Puzzles, and picture questions: 🖼️ Photos, 🗺️ Maps, 🚩 Flags and 🤔 emoji. Plus 🧭 The Journey, ⚡ Survival, 🏅 Theme weeks, 🧩 Visual Puzzles and 🎯 Guess the Number. In English, Greek, Spanish and Portuguese, each with its own questions.',
+      privacy: 'Privacy policy',
+      shots: ['The Quizanta home screen', 'Visual puzzle: what comes next?', 'How many triangles can you see? Right answer']
+    },
+    es: {
+      title: 'Quizanta – Trivia y Preguntas',
+      video: 'Xxf5-PIqS_0',
+      tagline: 'Trivia contra el reloj',
+      count: '35.000+ preguntas',
+      chipPhotos: '🖼️ Imágenes',
+      chipRandom: '🎲 Rival al azar',
+      photosTitle: '🖼️ Imágenes',
+      photosText: 'Más de 500 preguntas con fotos reales: monumentos, animales, obras de arte, comida.',
+      randomTitle: '🎲 Rival al azar',
+      randomText: 'En vivo contra quien busque partida en ese momento. Si no hay nadie, juegas contra el robot.',
+      trueFalseTitle: '⏱️ Verdadero o falso',
+      trueFalseText: '60 segundos, tantas como puedas. Cada error cuesta 3 segundos.',
+      chipJourney: '🧭 El Viaje',
+      chipSurvival: '⚡ Supervivencia',
+      chipPuzzles: '🧩 Acertijos visuales',
+      chipNumber: '🎯 Adivina el número',
+      chipFriends: '🌐 Con amigos',
+      journeyTitle: '🧭 El Viaje',
+      journeyText: '100 paradas en 5 mundos, con 3 vidas en cada parada. Gana estrellas y abre la siguiente.',
+      survivalTitle: '⚡ Supervivencia',
+      survivalText: 'Preguntas hasta tu primer error, cada vez más difíciles. ¿Cuántas seguidas? Con su propia clasificación.',
+      weeklyTitle: '🏅 Semanas temáticas',
+      weeklyText: 'Un tema nuevo cada lunes. Acierta 7 de 10 y gana la insignia de la semana.',
+      puzzlesTitle: '🧩 Acertijos visuales',
+      new: 'NUEVO',
+      puzzlesText: 'Series de formas, triángulos para contar, espejos y memoria. Acertijos que nunca se acaban.',
+      numberTitle: '🎯 Adivina el número',
+      numberText: 'Arrastra el marcador por la línea: cuanto más te acerques, más puntos ganas.',
+      soloTitle: '👤 Solo',
+      soloText: '10 preguntas contra el reloj y una clasificación mundial.',
+      friendsTitle: '🌐 Con amigos',
+      friendsText: 'En vivo, cada uno en su móvil, o por turnos en un mismo móvil.',
+      dailyTitle: '📅 Quiz diario',
+      dailyText: 'Cada día 10 preguntas, las mismas para todos. Mantén tu racha 🔥',
+      challengeTitle: '🏆 Reto',
+      challengeText: 'Envía el enlace a un amigo: juega las mismas preguntas y ve quién ganó.',
+      about: 'Más de <strong>35.000 preguntas</strong> en 17 categorías: Historia, Geografía, Mitología, Ciencia, Deportes, Arte, Animales, Comida, Palabras, Tecnología, Música, Cine, Acertijos, y preguntas con imagen: 🖼️ Fotos, 🗺️ Mapas, 🚩 Banderas y 🤔 emoji. Además, 🧭 El Viaje, ⚡ Supervivencia, 🏅 Semanas temáticas, 🧩 Acertijos visuales y 🎯 Adivina el número. En español, inglés, griego y portugués, cada idioma con sus propias preguntas.',
+      privacy: 'Política de privacidad',
+      shots: ['La pantalla de inicio de Quizanta', 'Acertijo visual: ¿qué viene después?', 'Acertijo visual: la casilla marcada, respuesta correcta']
+    },
+    pt: {
+      title: 'Quizanta – Quiz de Perguntas',
+      video: 'pcSIsNSQRak',
+      tagline: 'Quiz contra o relógio',
+      count: '32.000+ perguntas',
+      chipPhotos: '🖼️ Imagens',
+      chipRandom: '🎲 Adversário aleatório',
+      photosTitle: '🖼️ Imagens',
+      photosText: 'Mais de 500 perguntas com fotos reais: monumentos, animais, obras de arte, comidas.',
+      randomTitle: '🎲 Adversário aleatório',
+      randomText: 'Ao vivo contra quem procura uma partida na mesma hora. Se não houver ninguém, você joga contra o robô.',
+      trueFalseTitle: '⏱️ Verdadeiro ou falso',
+      trueFalseText: '60 segundos, quantas você conseguir. Cada erro custa 3 segundos.',
+      chipJourney: '🧭 A Jornada',
+      chipSurvival: '⚡ Sobrevivência',
+      chipPuzzles: '🧩 Quebra-cabeças visuais',
+      chipNumber: '🎯 Adivinhe o número',
+      chipFriends: '🌐 Com amigos',
+      journeyTitle: '🧭 A Jornada',
+      journeyText: '100 paradas em 5 mundos, com 3 vidas em cada parada. Ganhe estrelas e abra a próxima.',
+      survivalTitle: '⚡ Sobrevivência',
+      survivalText: 'Perguntas até o seu primeiro erro, cada vez mais difíceis. Quantas seguidas? Com ranking próprio.',
+      weeklyTitle: '🏅 Semanas temáticas',
+      weeklyText: 'Um tema novo toda segunda-feira. Acerte 7 de 10 e ganhe o selo da semana.',
+      puzzlesTitle: '🧩 Quebra-cabeças visuais',
+      new: 'NOVO',
+      puzzlesText: 'Sequências de formas, triângulos para contar, espelhos e memória. Quebra-cabeças que nunca acabam.',
+      numberTitle: '🎯 Adivinhe o número',
+      numberText: 'Arraste o marcador pela linha: quanto mais perto, mais pontos você ganha.',
+      soloTitle: '👤 Sozinho',
+      soloText: '10 perguntas contra o relógio e um ranking mundial.',
+      friendsTitle: '🌐 Com amigos',
+      friendsText: 'Ao vivo, cada um no seu celular, ou revezando no mesmo celular.',
+      dailyTitle: '📅 Quiz do dia',
+      dailyText: 'Todo dia 10 perguntas, as mesmas para todos. Mantenha sua sequência 🔥',
+      challengeTitle: '🏆 Desafio',
+      challengeText: 'Envie o link para um amigo: ele joga as mesmas perguntas e vê quem ganhou.',
+      about: 'Mais de <strong>32.000 perguntas</strong> em 17 categorias: História, Geografia, Mitologia, Ciência, Esportes, Artes, Animais, Comida, Palavras, Tecnologia, Música, Cinema, Charadas, e perguntas com imagem: 🖼️ Fotos, 🗺️ Mapas, 🚩 Bandeiras e 🤔 emoji. Além disso, 🧭 A Jornada, ⚡ Sobrevivência, 🏅 Semanas temáticas, 🧩 Quebra-cabeças visuais e 🎯 Adivinhe o número. Em português, inglês, espanhol e grego, cada idioma com suas próprias perguntas.',
+      privacy: 'Política de privacidade',
+      shots: ['A tela inicial do Quizanta', 'Quebra-cabeça visual: qual é o reflexo no espelho?', 'Quebra-cabeça visual: o reflexo certo, resposta correta']
+    }
+  };
+
+  // Portuguese: the PT button and Portuguese browsers getting Portuguese (false hides it, ?lang=pt still shows it).
+  var ptLive = true;
+  if (ptLive) document.querySelector('.langs [data-lang="pt"]').hidden = false;
+
+  // The Greek originals, kept so switching back to Greek restores them.
+  document.querySelectorAll('[data-t]').forEach(function (el) { texts.el[el.dataset.t] = el.innerHTML; });
+
+  function setLanguage(lang) {
+    var t = texts[lang];
+    document.documentElement.lang = lang;
+    document.title = t.title;
+    var video = document.getElementById('video');
+    video.parentElement.hidden = !t.video;
+    var src = 'https://www.youtube-nocookie.com/embed/' + t.video + '?rel=0&hl=' + lang;
+    if (t.video && video.src !== src) video.src = src;
+    document.querySelectorAll('[data-t]').forEach(function (el) { el.innerHTML = t[el.dataset.t]; });
+    document.querySelectorAll('[data-shot]').forEach(function (img, i) {
+      img.src = 'screens/' + lang + '/' + img.dataset.shot + '.png';
+      img.alt = t.shots[i];
+    });
+    document.querySelectorAll('.langs button').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.lang === lang ? 'true' : 'false');
+    });
+  }
+
+  function initialLanguage() {
+    var asked = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
+    if (texts[asked]) return asked;
+    try {
+      var saved = localStorage.getItem('lang');
+      if (texts[saved]) return saved;
+    } catch (e) {}
+    var browser = (navigator.language || '').toLowerCase();
+    return /^el/.test(browser) ? 'el' : /^es/.test(browser) ? 'es' : ptLive && /^pt/.test(browser) ? 'pt' : 'en';
+  }
+
+  document.querySelectorAll('.langs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      setLanguage(b.dataset.lang);
+      try { localStorage.setItem('lang', b.dataset.lang); } catch (e) {}
+    });
+  });
+  setLanguage(initialLanguage());
+</script>
+</body>
 </html>

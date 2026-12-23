@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<!-- Game links (AppLinks.Play in the app): https://quizanta.github.io/play/?c=QZ-XXXX-XXXX
+     On Android it opens the app with the code filled in (quizanta://join, see IncomingCode.cs). Without the app,
+     Chrome falls back to the Play Store, which hands the code to the app after installing (install referrer). -->
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Quizanta – Παίξε μαζί μου</title>
+<!-- Link preview in chat apps (Open Graph). Crawlers don't run the script, so it's in all three languages. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quizanta">
+<meta property="og:title" content="🎯 Quizanta: Παίξε μαζί μου! · Play with me! · ¡Juega conmigo!">
+<meta property="og:description" content="Πάτα για να παίξεις. Tap to play. Toca para jugar.">
+<meta property="og:image" content="https://quizanta.github.io/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Quizanta">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --bg: #ffffff; --text: #1f1f1f; --muted: #6e6e6e; --accent: #5B2EE0; --card: #f1edfd; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #141414; --text: #e8e8e8; --muted: #a0a0a0; --accent: #ac99ea; --card: #232028; }
+  }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 440px; margin: 0 auto; padding: 48px 16px; text-align: center; }
+  .emoji { font-size: 64px; line-height: 1; }
+  h1 { font-size: 1.6rem; margin: 16px 0 8px; }
+  p { margin: 8px 0; }
+  .muted { color: var(--muted); font-size: 0.95rem; }
+  .code { display: inline-block; margin: 16px 0; padding: 12px 20px; border-radius: 16px; background: var(--card);
+          font: 700 1.6rem/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: 0.05em; }
+  .button { display: block; margin: 12px 0; padding: 14px; border: 0; border-radius: 999px; background: var(--accent);
+            color: #fff; font: 700 1.1rem/1.2 inherit; text-decoration: none; cursor: pointer; width: 100%; }
+  .secondary { background: transparent; color: var(--accent); border: 2px solid var(--accent); }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <div class="emoji" id="emoji">🎯</div>
+  <h1 id="heading">Παίξε στο Quizanta!</h1>
+  <p id="intro">Ο φίλος σου σε περιμένει με αυτόν τον κωδικό:</p>
+  <div class="code" id="code">–</div>
+
+  <div id="android" hidden>
+    <a class="button" id="open" href="#">▶ Άνοιξε το Quizanta</a>
+    <p class="muted">Δεν έχεις την εφαρμογή; Θα σε πάμε στο Google Play· μόλις την εγκαταστήσεις και την ανοίξεις, ο κωδικός θα είναι ήδη συμπληρωμένος.</p>
+  </div>
+
+  <div id="other" hidden>
+    <p class="muted">Το Quizanta είναι για κινητά Android. Άνοιξε αυτόν τον σύνδεσμο από το κινητό σου.</p>
+  </div>
+
+  <button class="button secondary" id="copy" type="button">📋 Αντιγραφή κωδικού</button>
+  <a class="button secondary" id="store" href="https://play.google.com/store/apps/details?id=com.quizanta.app">Google Play</a>
+</main>
+<script>
+  // Only the characters a code can have, so nothing else from the URL ends up in the page or the links.
+  var code = (new URLSearchParams(location.search).get('c') || '').toUpperCase().replace(/[^0-9A-Z-]/g, '').slice(0, 14);
+  var store = 'https://play.google.com/store/apps/details?id=com.quizanta.app' +
+    (code ? '&referrer=' + encodeURIComponent('code=' + code) : '');
+
+  document.getElementById('code').textContent = code || '–';
+
+  // Greek, Spanish, or English for browsers in any other language, like the app (AppLanguage).
+  // Portuguese (browser in Portuguese, or a Portuguese game code QP-…) gets its own texts below.
+  var portuguese = /^pt/i.test(navigator.language || '') || code.indexOf('QP') === 0;
+  var spanish = !portuguese && /^es/i.test(navigator.language || '');
+  var english = !/^el/i.test(navigator.language || '') && !spanish && !portuguese;
+  var friend = code.indexOf('QF') === 0;
+  if (portuguese) {
+    document.documentElement.lang = 'pt';
+    document.title = 'Quizanta – Jogue comigo';
+    document.getElementById('heading').textContent = 'Jogue no Quizanta!';
+    document.getElementById('intro').textContent = 'Seu amigo está esperando você com este código:';
+    document.getElementById('open').textContent = '▶ Abrir o Quizanta';
+    document.querySelector('#android .muted').textContent = 'Não tem o app? Levamos você ao Google Play; quando você instalar e abrir, o código já estará preenchido.';
+    document.querySelector('#other .muted').textContent = 'O Quizanta é para celulares Android. Abra este link no seu celular.';
+    document.getElementById('copy').textContent = '📋 Copiar código';
+  }
+  if (spanish) {
+    document.documentElement.lang = 'es';
+    document.title = 'Quizanta – Juega conmigo';
+    document.getElementById('heading').textContent = '¡Juega en Quizanta!';
+    document.getElementById('intro').textContent = 'Tu amigo te espera con este código:';
+    document.getElementById('open').textContent = '▶ Abrir Quizanta';
+    document.querySelector('#android .muted').textContent = '¿No tienes la app? Te llevamos a Google Play; cuando la instales y la abras, el código ya estará puesto.';
+    document.querySelector('#other .muted').textContent = 'Quizanta es para móviles Android. Abre este enlace en tu móvil.';
+    document.getElementById('copy').textContent = '📋 Copiar código';
+  }
+  if (english) {
+    document.documentElement.lang = 'en';
+    document.title = 'Quizanta – Play with me';
+    document.getElementById('heading').textContent = 'Play on Quizanta!';
+    document.getElementById('intro').textContent = 'Your friend is waiting for you with this code:';
+    document.getElementById('open').textContent = '▶ Open Quizanta';
+    document.querySelector('#android .muted').textContent = "Don't have the app? We'll take you to Google Play; once you install and open it, the code will already be filled in.";
+    document.querySelector('#other .muted').textContent = 'Quizanta is for Android phones. Open this link on your phone.';
+    document.getElementById('copy').textContent = '📋 Copy code';
+  }
+
+  // Friend codes (QF-…) add a friend instead of starting a game; the app tells them apart by the prefix.
+  if (friend) {
+    document.title = portuguese ? 'Quizanta – Seja meu amigo' : spanish ? 'Quizanta – Sé mi amigo' : english ? 'Quizanta – Be my friend' : 'Quizanta – Γίνε φίλος μου';
+    document.getElementById('emoji').textContent = '👥';
+    document.getElementById('heading').textContent = portuguese ? 'Seja meu amigo no Quizanta!' : spanish ? '¡Sé mi amigo en Quizanta!' : english ? 'Be my friend on Quizanta!' : 'Γίνε φίλος μου στο Quizanta!';
+    document.getElementById('intro').textContent = portuguese
+      ? 'Toque no botão e seremos amigos: a partir daí poderemos nos convidar para jogar com uma notificação no celular.'
+      : spanish
+      ? 'Toca el botón y seremos amigos: desde entonces podremos invitarnos a jugar con una notificación en el móvil.'
+      : english
+      ? "Tap the button and we're friends: from then on we can invite each other to play with a notification on the phone."
+      : 'Πάτα το κουμπί και γινόμαστε φίλοι: από εκεί και πέρα θα καλούμε ο ένας τον άλλον σε παιχνίδι με μια ειδοποίηση στο κινητό.';
+    // No code to show: the link does everything.
+    document.getElementById('code').hidden = true;
+  }
+  document.getElementById('store').href = store;
+
+  var copy = document.getElementById('copy');
+  copy.hidden = !code || friend;
+  copy.onclick = function () {
+    navigator.clipboard.writeText(code).then(function () { copy.textContent = portuguese ? '✅ Copiado' : spanish ? '✅ Copiado' : english ? '✅ Copied' : '✅ Αντιγράφηκε'; });
+  };
+
+  if (/Android/i.test(navigator.userAgent)) {
+    // Chrome opens the app if it can handle quizanta://join; otherwise (not installed, or an old version) the Play Store.
+    var intent = 'intent://join?c=' + encodeURIComponent(code) +
+      '#Intent;scheme=quizanta;package=com.quizanta.app;S.browser_fallback_url=' + encodeURIComponent(store) + ';end';
+    document.getElementById('android').hidden = false;
+    document.getElementById('open').href = intent;
+    if (code)
+      location.href = intent;
+  } else {
+    document.getElementById('other').hidden = false;
+  }
+</script>
+</body>
+</html>
