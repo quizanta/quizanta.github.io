@@ -1,0 +1,276 @@
+<!doctype html>
+<!-- The browser quiz. Questions: q/*.json, written by QuizGame\scripts\make-web-quiz.js. Ads: ads.js. No server and no Firebase:
+     scores stay in the visitor's browser. -->
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Κουίζ γνώσεων online: παίξε δωρεάν, χωρίς εγγραφή | Quizanta</title>
+<meta name="description" content="Παίξε κουίζ γνώσεων στα ελληνικά μέσα στον browser, δωρεάν και χωρίς εγγραφή. 13 κατηγορίες, 3 επίπεδα δυσκολίας και κάθε μέρα νέο κουίζ.">
+<link rel="canonical" href="https://quizanta.github.io/paixe/">
+<link rel="icon" href="../icon-512.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quizanta">
+<meta property="og:locale" content="el_GR">
+<meta property="og:url" content="https://quizanta.github.io/paixe/">
+<meta property="og:title" content="Παίξε κουίζ γνώσεων online">
+<meta property="og:description" content="13 κατηγορίες και κάθε μέρα νέο κουίζ. Δωρεάν, χωρίς εγγραφή.">
+<meta property="og:image" content="https://quizanta.github.io/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--bg:#fff;--text:#1f1f1f;--muted:#5f5f66;--accent:#5B2EE0;--card:#f1edfd;--line:#d9d0f7;--ok:#1b7f45;--okbg:#dff5e6;--no:#b3261e;--nobg:#fde4e1}
+@media (prefers-color-scheme:dark){:root{--bg:#141414;--text:#e8e8e8;--muted:#a8a8b0;--accent:#b7a6f0;--card:#232028;--line:#3b3548;--ok:#7fdba0;--okbg:#173524;--no:#ffb4ab;--nobg:#42201d}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-visible,h1:focus-visible{outline:3px solid var(--accent);outline-offset:2px}a{color:var(--accent)}
+header{background:linear-gradient(135deg,#7B4DFF,#4A1FC2);color:#fff;padding:12px 16px}header div{max-width:648px;margin:0 auto;display:flex;align-items:center;gap:10px}
+header a{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700}header img{width:36px;height:36px;border-radius:9px}
+#quit{margin-left:auto;background:#fff2;border:0;border-radius:999px;padding:6px 16px;color:#fff;font-weight:600}
+main{width:100%;max-width:680px;margin:0 auto;padding:24px 16px 40px;flex:1}h1{font-size:1.7rem;line-height:1.2;margin:0 0 6px;text-wrap:balance}h2{font-size:1.15rem;margin:28px 0 10px}.muted{color:var(--muted);margin:0}
+.daily{width:100%;border:0;text-align:left;margin-top:20px;background:#FFC93C;color:#3A1C99;border-radius:18px;padding:16px 20px;display:block}.daily b{display:block;font-size:1.2rem}
+.levels{display:flex;flex-wrap:wrap;gap:8px}.levels button{background:none;border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:7px 16px;font-weight:600}.levels button[aria-pressed=true]{background:#5B2EE0;border-color:#5B2EE0;color:#fff}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}.cats button{background:var(--card);border:0;border-radius:16px;padding:14px 8px;font-weight:600;line-height:1.25}.cats span{display:block;font-size:1.7rem;line-height:1.3}
+label{display:flex;gap:10px;align-items:center;margin-top:16px;cursor:pointer}input{width:20px;height:20px;accent-color:#5B2EE0}
+.top{display:flex;justify-content:space-between;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}.bar{height:8px;border-radius:9px;background:var(--card);margin:8px 0 22px;overflow:hidden}.bar i{display:block;height:100%;background:#7B4DFF;border-radius:9px;transform-origin:left}.bar.low i{background:#d93a2f}
+#text{font-size:1.35rem;line-height:1.35;min-height:4.05em}#text:focus{outline:none}
+.answers{display:grid;gap:10px;margin-top:16px}.answers button{background:var(--card);border:2px solid transparent;border-radius:16px;padding:14px 16px;text-align:left;min-height:56px}.answers button:disabled{cursor:default}.answers .ok{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:700}.answers .no{background:var(--nobg);border-color:var(--no);color:var(--no)}
+@media (hover:hover){.answers button:not(:disabled):hover,.cats button:hover{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}}
+.after{margin-top:18px}.after p{margin:0 0 14px}.main{display:inline-block;background:#5B2EE0;color:#fff;border:0;border-radius:999px;padding:12px 28px;font-weight:700;text-decoration:none}.plain{background:none;border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:11px 24px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.score{font-size:3.4rem;font-weight:800;line-height:1.1;color:var(--accent);margin:8px 0 0}.marks{font-size:1.25rem;letter-spacing:2px;margin:8px 0 0;overflow-wrap:anywhere}
+.cta{margin-top:28px;background:linear-gradient(135deg,#7B4DFF,#4A1FC2);color:#fff;border-radius:20px;padding:20px}.cta b{font-size:1.15rem}.cta p{margin:4px 0 14px}.cta a{display:inline-block;background:#fff;color:#4A1FC2;font-weight:700;text-decoration:none;padding:11px 22px;border-radius:999px}
+.ad{margin-top:32px;min-height:280px;text-align:center}.ad small{display:block;color:var(--muted);margin-bottom:4px}.ad-test{height:250px;display:grid;place-items:center;border:2px dashed var(--line);border-radius:12px;color:var(--muted)}
+footer{border-top:1px solid var(--line);color:var(--muted);padding:18px 16px;font-size:.9rem;text-align:center}footer button{background:none;border:0;padding:0;margin-left:14px;color:var(--accent);text-decoration:underline}
+</style>
+</head>
+<body>
+<header><div><a href="../"><img src="../icon-512.png" width="36" height="36" alt="">Quizanta</a><button id="quit" type="button" hidden>Έξοδος</button></div></header>
+<main>
+<section id="home">
+  <h1>Παίξε κουίζ γνώσεων</h1>
+  <p class="muted">10 ερωτήσεις, 15 δευτερόλεπτα για την καθεμία. Δωρεάν και χωρίς εγγραφή.</p>
+  <button class="daily" id="daily" type="button"><b>📅 Το κουίζ της ημέρας</b><span id="dailyText">10 ερωτήσεις, ίδιες για όλους</span></button>
+  <h2>Δυσκολία</h2>
+  <div class="levels" id="levels"></div>
+  <h2>Διάλεξε κατηγορία</h2>
+  <div class="cats" id="cats"></div>
+  <label><input type="checkbox" id="calm"> Χωρίς χρόνο</label>
+  <noscript><p>Το παιχνίδι χρειάζεται JavaScript.</p></noscript>
+  <div class="ad" data-ad="home" hidden></div>
+</section>
+<section id="game" hidden>
+  <div class="top"><span id="where"></span><span id="clock"></span><span id="points"></span></div>
+  <div class="bar" id="bar"><i></i></div>
+  <h1 id="text" tabindex="-1"></h1>
+  <div class="answers" id="answers"></div>
+  <div class="after" id="after" hidden><p id="fact" role="status"></p><button class="main" id="next" type="button"></button></div>
+</section>
+<section id="result" hidden>
+  <p class="muted" id="what"></p>
+  <h1 id="say" tabindex="-1"></h1>
+  <p class="score" id="total"></p>
+  <p class="marks" id="marks"></p>
+  <p class="muted" id="best"></p>
+  <div class="row"><button class="main" id="again" type="button">Παίξε ξανά</button><button class="plain" id="share" type="button">Μοιράσου το σκορ</button><button class="plain" id="toHome" type="button">Κατηγορίες</button></div>
+  <div class="cta"><b>Συνέχισε στην εφαρμογή</b><p>Πάνω από 80.000 ερωτήσεις, παιχνίδι με φίλους, οπτικοί γρίφοι, χάρτες και εικόνες. Δωρεάν για Android.</p><a href="https://play.google.com/store/apps/details?id=com.quizanta.app&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dwebgame%26utm_campaign%3Dpaixe">▶ Google Play</a></div>
+  <div class="ad" data-ad="result" hidden></div>
+</section>
+<p id="error" role="alert" hidden>Οι ερωτήσεις δεν φορτώθηκαν. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.</p>
+</main>
+<footer><a href="../">Quizanta</a> · <a href="../privacy/">Πολιτική απορρήτου</a><button id="consent" type="button" hidden>Ρυθμίσεις διαφημίσεων</button></footer>
+<script src="ads.js"></script>
+<script>
+(function () {
+  // The categories, as in the app.
+  var CATS = [
+    ['history', 'Ιστορία', '🏛️'], ['geography', 'Γεωγραφία', '🌍'], ['mythology', 'Μυθολογία', '⚡'], ['science', 'Επιστήμη', '🔬'],
+    ['sports', 'Αθλητισμός', '⚽'], ['arts', 'Τέχνες & Γράμματα', '🎭'], ['animals', 'Ζώα & Φύση', '🐾'], ['food', 'Γαστρονομία', '🍽️'],
+    ['language', 'Γλώσσα & Παροιμίες', '📖'], ['technology', 'Τεχνολογία', '💻'], ['music', 'Μουσική', '🎵'], ['cinema', 'Σινεμά & TV', '🎬'],
+    ['logic', 'Γρίφοι & Λογική', '🧠']];
+  var LEVELS = ['Εύκολο', 'Μέτριο', 'Δύσκολο'], POINTS = [10, 20, 30], SECONDS = 15, COUNT = 10;
+  // The daily quiz: day 1 is 1 January 2027, and the questions come round again after 120 days.
+  var FIRST_DAY = Date.UTC(2027, 0, 1), DAYS = 120, DAYS_PER_FILE = 10;
+  var $ = function (id) { return document.getElementById(id); };
+  // Private windows may refuse storage; the game must go on without it.
+  var store = {
+    get: function (k, d) { try { var v = JSON.parse(localStorage.getItem('web.' + k)); return v === null ? d : v; } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem('web.' + k, JSON.stringify(v)); } catch (e) {} }
+  };
+  var files = {}, level = store.get('level', -1), game = null, timer = 0, loading = false;
+
+  function load(name) {
+    return files[name] || (files[name] = fetch('q/' + name + '.json').then(function (r) { if (!r.ok) throw r.status; return r.json(); }).catch(function (e) { delete files[name]; throw e; }));
+  }
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  // The visitor's own date, so the quiz changes at their midnight.
+  function today() { var d = new Date(); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - FIRST_DAY) / 864e5); }
+
+  function show(id) {
+    ['home', 'game', 'result'].forEach(function (s) { $(s).hidden = s !== id; });
+    $('quit').hidden = id !== 'game';
+    $('error').hidden = true;
+    scrollTo(0, 0);
+  }
+  function home() {
+    clearInterval(timer);
+    game = null;
+    show('home');
+    var d = store.get('daily', null), day = today(), streak = d && d.day >= day - 1 ? d.streak : 0;
+    $('dailyText').textContent = d && d.day === day ? 'Το έπαιξες: ' + d.right + '/10. Νέο αύριο!' + (streak > 1 ? ' 🔥 ' + streak + ' μέρες' : '')
+      : '10 ερωτήσεις, ίδιες για όλους' + (streak ? ' · 🔥 Σερί: ' + streak : '');
+  }
+
+  // Questions the visitor has not seen come first; when they run out, the category starts over.
+  function pick(list, name, n) {
+    var seen = store.get('seen.' + name, []), left = list.filter(function (q) { return seen.indexOf(q[0]) < 0 && (level < 0 || q[1] === level); });
+    if (left.length < n) {
+      var ids = list.filter(function (q) { return level < 0 || q[1] === level; }).map(function (q) { return q[0]; });
+      seen = seen.filter(function (id) { return ids.indexOf(id) < 0; });
+      left = list.filter(function (q) { return level < 0 || q[1] === level; });
+    }
+    var chosen = shuffle(left).slice(0, n);
+    store.set('seen.' + name, seen.concat(chosen.map(function (q) { return q[0]; })));
+    return chosen;
+  }
+  function start(mode) {
+    if (loading) return;
+    loading = true;
+    var day = today(), wanted;
+    if (mode === 'daily') {
+      var d = ((day % DAYS) + DAYS) % DAYS;
+      wanted = load('daily-' + Math.floor(d / DAYS_PER_FILE)).then(function (f) { return f[d % DAYS_PER_FILE]; });
+    } else if (mode === 'all') {
+      // Five categories, two questions from each: five small files instead of thirteen.
+      wanted = Promise.all(shuffle(CATS).slice(0, 5).map(function (c) { return load(c[0]).then(function (l) { return [c[0], l]; }); }))
+        .then(function (lists) { return shuffle([].concat.apply([], lists.map(function (l) { return pick(l[1], l[0], COUNT / 5); }))); });
+    } else
+      wanted = load(mode).then(function (l) { return pick(l, mode, COUNT); });
+    wanted.then(function (qs) {
+      loading = false;
+      var c = CATS.filter(function (x) { return x[0] === mode; })[0];
+      game = { mode: mode, day: day, calm: $('calm').checked, qs: qs, at: 0, points: 0, marks: [], name: mode === 'daily' ? 'Κουίζ της ημέρας' : (c ? c[1] : 'Όλες οι κατηγορίες') + (level >= 0 ? ' · ' + LEVELS[level] : '') };
+      show('game');
+      ask();
+    }).catch(function () { loading = false; $('error').hidden = false; });
+  }
+
+  function ask() {
+    var q = game.qs[game.at];
+    $('where').textContent = (game.at + 1) + '/' + game.qs.length + ' · ' + LEVELS[q[1]];
+    $('points').textContent = game.points + ' πόντοι';
+    $('text').textContent = q[2];
+    $('after').hidden = true;
+    $('answers').textContent = '';
+    shuffle(q[3]).forEach(function (a) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = a;
+      b.onclick = function () { answer(b); };
+      $('answers').appendChild(b);
+    });
+    scrollTo(0, 0);
+    $('text').focus({ preventScroll: true });
+    clearInterval(timer);
+    game.left = SECONDS;
+    game.end = Date.now() + SECONDS * 1000;
+    $('bar').hidden = $('clock').hidden = game.calm;
+    if (!game.calm) { tick(); timer = setInterval(tick, 100); }
+  }
+  function tick() {
+    var ms = Math.max(0, game.end - Date.now());
+    game.left = Math.ceil(ms / 1000);
+    $('clock').textContent = '⏱ ' + game.left;
+    $('bar').className = game.left <= 5 ? 'bar low' : 'bar';
+    $('bar').firstChild.style.transform = 'scaleX(' + ms / 1000 / SECONDS + ')';
+    if (!ms) answer(null);
+  }
+  function answer(button) {
+    if (!$('after').hidden) return;
+    clearInterval(timer);
+    var q = game.qs[game.at], right = !!button && button.textContent === q[3][0];
+    // Points as in the app: by difficulty, plus one for every second left.
+    if (right) game.points += POINTS[q[1]] + (game.calm ? 0 : game.left);
+    game.marks.push(right);
+    [].forEach.call($('answers').children, function (b) {
+      b.disabled = true;
+      if (b.textContent === q[3][0]) b.className = 'ok';
+    });
+    if (button && !right) button.className = 'no';
+    $('points').textContent = game.points + ' πόντοι';
+    $('fact').textContent = (right ? '✓ Σωστό! ' : button ? '✗ Λάθος. ' : '⏱ Τέλος χρόνου. ') + q[4];
+    $('next').textContent = game.at + 1 < game.qs.length ? 'Επόμενη' : 'Αποτέλεσμα';
+    $('after').hidden = false;
+    $('next').focus({ preventScroll: true });
+    $('next').scrollIntoView({ block: 'nearest' });
+  }
+  function next() {
+    if (++game.at < game.qs.length) ask(); else finish();
+  }
+  function finish() {
+    var right = game.marks.filter(Boolean).length, key = 'best.' + (game.calm ? 'calm.' : '') + game.mode + '.' + level, best = store.get(key, 0);
+    show('result');
+    $('what').textContent = game.name;
+    $('say').textContent = right === 10 ? 'Τέλειο!' : right >= 8 ? 'Μπράβο, πολύ καλό!' : right >= 5 ? 'Καλή προσπάθεια!' : 'Την επόμενη θα πάει καλύτερα!';
+    $('total').textContent = right + '/' + game.qs.length;
+    $('marks').textContent = game.marks.map(function (m) { return m ? '🟩' : '🟥'; }).join('');
+    $('best').textContent = game.points + ' πόντοι';
+    if (game.mode === 'daily') {
+      // Only the first try of the day counts.
+      var d = store.get('daily', null);
+      if (!d || d.day !== game.day) store.set('daily', d = { day: game.day, right: right, streak: d && d.day === game.day - 1 ? d.streak + 1 : 1 });
+      if (d.streak > 1) $('best').textContent += ' · 🔥 Σερί: ' + d.streak + ' μέρες';
+    } else {
+      if (game.points > best) store.set(key, game.points);
+      $('best').textContent += game.points > best && best ? ' · Νέο ρεκόρ! 🎉' : best ? ' · Ρεκόρ: ' + best : '';
+    }
+    $('again').hidden = game.mode === 'daily';
+    $('share').textContent = 'Μοιράσου το σκορ';
+    $('say').focus({ preventScroll: true });
+    // Once per page: a new ad for every game would need Google's approval for games.
+    if (!finish.ad) { finish.ad = true; Ads.show('result'); }
+  }
+  function share() {
+    var text = 'Quizanta · ' + game.name + '\n' + $('total').textContent + ' ' + $('marks').textContent + '\nΕσύ πόσα θα βρεις;\nhttps://quizanta.github.io/paixe/';
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) { navigator.share({ text: text }).catch(function () {}); return; }
+    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { $('share').textContent = 'Αντιγράφηκε ✓'; }, function () { prompt('Αντίγραψε το κείμενο:', text); });
+  }
+
+  [['all', 'Όλες', '🎲']].concat(CATS).forEach(function (c) {
+    var b = document.createElement('button'), i = document.createElement('span');
+    b.type = 'button';
+    i.textContent = c[2];
+    b.append(i, c[1]);
+    b.onclick = function () { start(c[0]); };
+    $('cats').appendChild(b);
+  });
+  ['Όλα'].concat(LEVELS).forEach(function (n, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = n;
+    b.setAttribute('aria-pressed', level === i - 1);
+    b.onclick = function () {
+      level = i - 1;
+      store.set('level', level);
+      [].forEach.call($('levels').children, function (x) { x.setAttribute('aria-pressed', x === b); });
+    };
+    $('levels').appendChild(b);
+  });
+  $('calm').checked = store.get('calm', false);
+  $('calm').onchange = function () { store.set('calm', $('calm').checked); };
+  $('daily').onclick = function () { start('daily'); };
+  $('next').onclick = next;
+  $('quit').onclick = $('toHome').onclick = home;
+  $('again').onclick = function () { start(game.mode); };
+  $('share').onclick = share;
+  addEventListener('keydown', function (e) {
+    if (!$('game').hidden && $('after').hidden && /^[1-4]$/.test(e.key) && !e.ctrlKey && !e.altKey && !e.metaKey) $('answers').children[e.key - 1].click();
+  });
+  home();
+  Ads.show('home');
+})();
+</script>
+</body>
+</html>

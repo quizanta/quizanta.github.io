@@ -47,7 +47,9 @@
   html:not([lang="el"]) .pages { display: none; }
   .pages h2 { margin: 0 0 10px; font-size: 1.3rem; }
   .pages div { display: flex; flex-wrap: wrap; gap: 8px; }
-  .pages a { background: var(--card); border-radius: 999px; padding: 8px 16px; font-weight: 600; text-decoration: none; }
+  .pages a.play { background: #5B2EE0; color: #fff; }
+  .pages a { border-radius: 999px; padding: 8px 16px; font-weight: 600; text-decoration: none; }
+  .pages a:not(.play) { background: var(--card); }
   footer { border-top: 1px solid rgba(127,127,127,.25); text-align: center; color: var(--muted); padding: 24px 16px; font-size: .9rem; }
   a { color: var(--accent); }
 </style>
@@ -172,6 +174,7 @@
   <section class="pages" lang="el">
     <h2>Παίξε και διάβασε εδώ, χωρίς εγκατάσταση</h2>
     <div>
+      <a class="play" href="paixe/">🎮 Παίξε κουίζ online</a>
       <a href="kouiz-genikes-gnoseis/">🧠 Γενικές γνώσεις</a>
       <a href="kouiz-gia-parea/">🎉 Για παρέα</a>
       <a href="grifoi/">🧩 Γρίφοι</a>
