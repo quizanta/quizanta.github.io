@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quizanta – Κουίζ Γνώσεων</title>
-<meta name="description" content="Quizanta: κουίζ γνώσεων για Android με πάνω από 75.000 ερωτήσεις, Επιβίωση, Θεματικές εβδομάδες και Οπτικούς γρίφους. Trivia quiz for Android with 60,000+ questions and Visual Puzzles. Juego de preguntas con más de 45.000 preguntas.">
+<meta name="description" content="Quizanta: κουίζ γνώσεων για Android με πάνω από 80.000 ερωτήσεις, Επιβίωση, Θεματικές εβδομάδες και Οπτικούς γρίφους. Trivia quiz for Android with 60,000+ questions and Visual Puzzles. Juego de preguntas con más de 50.000 preguntas.">
 <!-- Link preview in chat apps and social media (Open Graph). Crawlers don't run the script, so it's in all three languages. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Quizanta">
 <meta property="og:url" content="https://quizanta.github.io/">
 <meta property="og:title" content="Quizanta – Κουίζ Γνώσεων · Trivia Quiz · Trivia y Preguntas">
-<meta property="og:description" content="75.000+ ερωτήσεις, γρίφοι και παιχνίδι με φίλους. 60,000+ questions, puzzles and live games with friends. Gratis en Google Play.">
+<meta property="og:description" content="80.000+ ερωτήσεις, γρίφοι και παιχνίδι με φίλους. 60,000+ questions, puzzles and live games with friends. Gratis en Google Play.">
 <meta property="og:image" content="https://quizanta.github.io/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -62,7 +62,9 @@
   <h1>Quizanta</h1>
   <p data-t="tagline">Κουίζ γνώσεων κόντρα στον χρόνο</p>
   <div class="chips">
-    <span class="gold" data-t="count">75.000+ ερωτήσεις</span>
+    <span class="gold" data-t="count">80.000+ ερωτήσεις</span>
+    <span data-t="chipGroups">🔤 Βρες τις ομάδες</span>
+    <span data-t="chipDay">⏳ Σαν σήμερα</span>
     <span data-t="chipOrder">🔢 Βάλε στη σειρά</span>
     <span data-t="chipParty">🎉 Βραδιά παρέας</span>
     <span data-t="chipPhotos">🖼️ Εικόνες</span>
@@ -85,11 +87,23 @@
 
   <div class="modes">
     <div class="mode">
-      <h2><span data-t="orderTitle">🔢 Βάλε στη σειρά</span> <span class="badge" data-t="new">ΝΕΟ</span></h2>
+      <h2><span data-t="groupsTitle">🔤 Βρες τις ομάδες</span> <span class="badge" data-t="new">ΝΕΟ</span></h2>
+      <p data-t="groupsText">16 λέξεις, 4 κρυφές ομάδες. Κάθε μέρα νέο παζλ, ίδιο για όλους.</p>
+    </div>
+    <div class="mode">
+      <h2><span data-t="dayTitle">⏳ Σαν σήμερα</span> <span class="badge" data-t="new">ΝΕΟ</span></h2>
+      <p data-t="dayText">Ένα γεγονός κάθε μέρα: ποια χρονιά έγινε; Κράτα το σερί σου 🔥</p>
+    </div>
+    <div class="mode">
+      <h2><span data-t="proverbsTitle">💬 Παροιμίες</span> <span class="badge" data-t="new">ΝΕΟ</span></h2>
+      <p data-t="proverbsText">Διάβασε την αρχή και βρες πώς τελειώνει.</p>
+    </div>
+    <div class="mode">
+      <h2><span data-t="orderTitle">🔢 Βάλε στη σειρά</span></h2>
       <p data-t="orderText">Τέσσερα βουνά, ζώα ή εφευρέσεις: πάτα τα από το μεγαλύτερο στο μικρότερο ή από το παλιότερο στο νεότερο.</p>
     </div>
     <div class="mode">
-      <h2><span data-t="cardTitle">📸 Μοιράσου το σκορ σου</span> <span class="badge" data-t="new">ΝΕΟ</span></h2>
+      <h2><span data-t="cardTitle">📸 Μοιράσου το σκορ σου</span></h2>
       <p data-t="cardText">Το αποτέλεσμά σου σαν εικόνα, για να προκαλέσεις τους φίλους σου.</p>
     </div>
     <div class="mode">
@@ -158,7 +172,7 @@
   </div>
 
   <section>
-    <p data-t="about">Πάνω από <strong>75.000 ερωτήσεις</strong> σε 17 κατηγορίες: Ιστορία, Γεωγραφία, Μυθολογία, Επιστήμη, Αθλητισμός, Τέχνες, Ζώα, Γαστρονομία, Γλώσσα, Τεχνολογία, Μουσική, Σινεμά, Γρίφοι, και ερωτήσεις με εικόνα: 🖼️ Φωτογραφίες, 🗺️ Χάρτες, 🚩 Σημαίες και 🤔 emoji. Μαζί με το 🧭 Ταξίδι, την ⚡ Επιβίωση, τις 🏅 Θεματικές εβδομάδες, τους 🧩 Οπτικούς γρίφους και το 🎯 Μάντεψε το νούμερο. Στα ελληνικά, στα αγγλικά, στα ισπανικά και στα πορτογαλικά, με διαφορετικές ερωτήσεις σε κάθε γλώσσα.</p>
+    <p data-t="about">Πάνω από <strong>80.000 ερωτήσεις</strong> σε 17 κατηγορίες: Ιστορία, Γεωγραφία, Μυθολογία, Επιστήμη, Αθλητισμός, Τέχνες, Ζώα, Γαστρονομία, Γλώσσα, Τεχνολογία, Μουσική, Σινεμά, Γρίφοι, και ερωτήσεις με εικόνα: 🖼️ Φωτογραφίες, 🗺️ Χάρτες, 🚩 Σημαίες και 🤔 emoji. Μαζί με το 🧭 Ταξίδι, την ⚡ Επιβίωση, τις 🏅 Θεματικές εβδομάδες, τους 🧩 Οπτικούς γρίφους και το 🎯 Μάντεψε το νούμερο. Στα ελληνικά, στα αγγλικά, στα ισπανικά και στα πορτογαλικά, με διαφορετικές ερωτήσεις σε κάθε γλώσσα.</p>
   </section>
 </main>
 
@@ -185,6 +199,14 @@
       photosTitle: '🖼️ Pictures',
       photosText: 'Over 650 questions with real photos: landmarks, animals, works of art, food.',
       randomTitle: '🎲 Random opponent',
+      chipGroups: '🔤 Find the Groups',
+      chipDay: '⏳ On This Day',
+      groupsTitle: '🔤 Find the Groups',
+      groupsText: '16 words, 4 hidden groups. A new puzzle every day, the same for everyone.',
+      dayTitle: '⏳ On This Day',
+      dayText: 'One event every day: which year was it? Keep your streak going 🔥',
+      proverbsTitle: '💬 Proverbs',
+      proverbsText: 'Read the beginning and find how it ends.',
       chipOrder: '🔢 Put Them in Order',
       orderTitle: '🔢 Put Them in Order',
       orderText: 'Four mountains, animals or inventions: tap them from highest to lowest, or from earliest to latest.',
@@ -230,12 +252,20 @@
       title: 'Quizanta – Trivia y Preguntas',
       video: 'ksDHhLb_bDM',
       tagline: 'Trivia contra el reloj',
-      count: '45.000+ preguntas',
+      count: '50.000+ preguntas',
       chipPhotos: '🖼️ Imágenes',
       chipRandom: '🎲 Rival al azar',
       photosTitle: '🖼️ Imágenes',
       photosText: 'Más de 650 preguntas con fotos reales: monumentos, animales, obras de arte, comida.',
       randomTitle: '🎲 Rival al azar',
+      chipGroups: '🔤 Encuentra los grupos',
+      chipDay: '⏳ Un día como hoy',
+      groupsTitle: '🔤 Encuentra los grupos',
+      groupsText: '16 palabras, 4 grupos ocultos. Un acertijo nuevo cada día, el mismo para todos.',
+      dayTitle: '⏳ Un día como hoy',
+      dayText: 'Un acontecimiento cada día: ¿en qué año fue? Mantén tu racha 🔥',
+      proverbsTitle: '💬 Refranes',
+      proverbsText: 'Lee el principio y descubre cómo termina.',
       chipOrder: '🔢 Ponlos en orden',
       orderTitle: '🔢 Ponlos en orden',
       orderText: 'Cuatro montañas, animales o inventos: tócalos de mayor a menor o del más antiguo al más reciente.',
@@ -273,7 +303,7 @@
       dailyText: 'Cada día 10 preguntas, las mismas para todos. Mantén tu racha 🔥',
       challengeTitle: '🏆 Reto',
       challengeText: 'Envía el enlace a un amigo: juega las mismas preguntas y ve quién ganó.',
-      about: 'Más de <strong>45.000 preguntas</strong> en 17 categorías: Historia, Geografía, Mitología, Ciencia, Deportes, Arte, Animales, Comida, Palabras, Tecnología, Música, Cine, Acertijos, y preguntas con imagen: 🖼️ Fotos, 🗺️ Mapas, 🚩 Banderas y 🤔 emoji. Además, 🧭 El Viaje, ⚡ Supervivencia, 🏅 Semanas temáticas, 🧩 Acertijos visuales y 🎯 Adivina el número. En español, inglés, griego y portugués, cada idioma con sus propias preguntas.',
+      about: 'Más de <strong>50.000 preguntas</strong> en 17 categorías: Historia, Geografía, Mitología, Ciencia, Deportes, Arte, Animales, Comida, Palabras, Tecnología, Música, Cine, Acertijos, y preguntas con imagen: 🖼️ Fotos, 🗺️ Mapas, 🚩 Banderas y 🤔 emoji. Además, 🧭 El Viaje, ⚡ Supervivencia, 🏅 Semanas temáticas, 🧩 Acertijos visuales y 🎯 Adivina el número. En español, inglés, griego y portugués, cada idioma con sus propias preguntas.',
       privacy: 'Política de privacidad',
       shots: ['La pantalla de inicio de Quizanta', 'Acertijo visual: ¿qué viene después?', 'Acertijo visual: la casilla marcada, respuesta correcta']
     },
@@ -287,6 +317,14 @@
       photosTitle: '🖼️ Imagens',
       photosText: 'Mais de 650 perguntas com fotos reais: monumentos, animais, obras de arte, comidas.',
       randomTitle: '🎲 Adversário aleatório',
+      chipGroups: '🔤 Ache os grupos',
+      chipDay: '⏳ Neste dia',
+      groupsTitle: '🔤 Ache os grupos',
+      groupsText: '16 palavras, 4 grupos escondidos. Um desafio novo todo dia, o mesmo para todos.',
+      dayTitle: '⏳ Neste dia',
+      dayText: 'Um acontecimento por dia: em que ano foi? Mantenha sua sequência 🔥',
+      proverbsTitle: '💬 Ditados',
+      proverbsText: 'Leia o começo e descubra como termina.',
       chipOrder: '🔢 Coloque em ordem',
       orderTitle: '🔢 Coloque em ordem',
       orderText: 'Quatro montanhas, animais ou invenções: toque do maior para o menor ou do mais antigo para o mais recente.',
